@@ -1,0 +1,103 @@
+{
+  "name": "important-days",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A quiet place for the people and dates that matter.",
+  "author": "Important Days",
+  "license": "UNLICENSED",
+  "main": "dist/main/main.cjs",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "node scripts/build.mjs",
+    "start": "electron .",
+    "dev": "npm run build && electron .",
+    "test:desktop": "node scripts/test-desktop.mjs",
+    "pack:mac": "npm run build && electron-builder --mac dmg --arm64 --publish never",
+    "pack:mac:intel": "npm run build && electron-builder --mac dmg --x64 --publish never",
+    "pack:win": "npm run build && electron-builder --win nsis --x64 --publish never"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "lunar-typescript": "1.8.6"
+  },
+  "devDependencies": {
+    "@types/node": "22.18.0",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "typescript": "7.0.2",
+    "esbuild": "0.28.2",
+    "vite": "8.3.5",
+    "vitest": "5.0.5",
+    "electron": "45.0.0",
+    "electron-builder": "26.15.3",
+    "playwright-core": "1.64.1"
+  },
+  "build": {
+    "appId": "com.importantdays.desktop",
+    "productName": "重要日子",
+    "directories": {
+      "output": "release",
+      "buildResources": "resources"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "npmRebuild": false,
+    "mac": {
+      "category": "public.app-category.lifestyle",
+      "target": [
+        "dmg"
+      ],
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "ImportantDays-${version}-mac-${arch}.${ext}",
+      "icon": "resources/icon.icns"
+    },
+    "dmg": {
+      "title": "重要日子",
+      "window": {
+        "width": 540,
+        "height": 360
+      },
+      "contents": [
+        {
+          "x": 150,
+          "y": 165
+        },
+        {
+          "x": 390,
+          "y": 165,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "ImportantDays-${version}-windows-${arch}-setup.${ext}",
+      "signAndEditExecutable": false,
+      "icon": "resources/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "重要日子",
+      "deleteAppDataOnUninstall": false
+    },
+    "extraResources": [
+      {
+        "from": "resources/icon.png",
+        "to": "icon.png"
+      }
+    ]
+  },
+  "type": "module"
+}

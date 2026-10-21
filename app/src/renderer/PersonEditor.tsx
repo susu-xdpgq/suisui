@@ -1,0 +1,73 @@
+import { useState, type FormEvent } from 'react';
+import type { ImportantEvent, Person, Tone } from '../shared/types';
+import { Icon } from './icons';
+import { Avatar, errorMessage, Modal } from './ui';
+
+export const newEvent = (): ImportantEvent => ({
+  id: crypto.randomUUID(), title: '生日', kind: 'birthday', calendar: 'solar', month: new Date().getMonth() + 1, day: new Date().getDate(),
+  isLeapMonth: false, leapMonthPolicy: 'regular', leapDayPolicy: 'feb28', reminder: { enabled: true, channel: 'system', daysBefore: 7, time: '09:00' },
+});
+
+const tones: { value: Tone; name: string }[] = [{ value: 'sage', name: '鼠尾草绿' }, { value: 'rose', name: '蔷薇粉' }, { value: 'sand', name: '暖沙色' }, { value: 'blue', name: '雾蓝色' }, { value: 'lavender', name: '浅紫色' }];
+
+export function PersonEditor({ person, onClose, onSave, onDelete }: { person: Person | null; onClose: () => void; onSave: (person: Person) => Promise<void>; onDelete: (personId: string) => Promise<void> }) {
+  const [draft, setDraft] = useState<Person>(() => person ? structuredClone(person) : { id: crypto.randomUUID(), name: '', relationship: '', notes: '', tone: 'sage', events: [newEvent()] });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [openEvent, setOpenEvent] = useState<string | undefined>(draft.events[0]?.id);
+  const [customReminderIds, setCustomReminderIds] = useState(() => new Set(draft.events.filter(event => ![0, 7, 15].includes(event.reminder.daysBefore)).map(event => event.id)));
+  const [removal, setRemoval] = useState<{ kind: 'person' } | { kind: 'event'; id: string } | null>(null);
+  const update = (patch: Partial<Person>) => setDraft(current => ({ ...current, ...patch }));
+  const eventUpdate = (id: string, patch: Partial<ImportantEvent>) => setDraft(current => ({ ...current, events: current.events.map(event => event.id === id ? { ...event, ...patch } : event) }));
+  const save = async (event: FormEvent) => {
+    event.preventDefault();
+    if (busy) return;
+    if (!draft.name.trim()) { setError('先写下这位亲友的名字吧。'); return; }
+    if (draft.events.some(item => !item.title.trim())) { setError('请为每一个日子填写名称。'); return; }
+    setBusy(true); setError('');
+    try { await onSave({ ...draft, name: draft.name.trim(), relationship: draft.relationship.trim(), events: draft.events.map(item => ({ ...item, title: item.title.trim() })) }); }
+    catch (failure) { setError(errorMessage(failure)); setBusy(false); }
+  };
+  const removeEvent = (id: string) => { const remaining = draft.events.filter(event => event.id !== id); update({ events: remaining }); setOpenEvent(remaining[0]?.id); setRemoval(null); };
+  const confirmRemoval = async () => {
+    if (!removal || busy) return;
+    if (removal.kind === 'event') { removeEvent(removal.id); return; }
+    setBusy(true); setError('');
+    try { await onDelete(draft.id); } catch (failure) { setError(errorMessage(failure)); setBusy(false); }
+  };
+  return <Modal title={removal ? '确认移除' : person ? '亲友资料' : '记下一位重要的人'} className="drawer-backdrop" onClose={removal ? () => setRemoval(null) : onClose} busy={busy} footer={removal ? <><button className="button quiet" onClick={() => setRemoval(null)} disabled={busy}>保留资料</button><button className="button danger" onClick={() => void confirmRemoval()} disabled={busy}>{busy ? '正在移除…' : removal.kind === 'person' ? '移除这位亲友' : '从草稿移除日子'}</button></> : <><div>{person ? <button className="remove-person-button" disabled={busy} onClick={() => { setError(''); setRemoval({ kind: 'person' }); }}>移除这位亲友</button> : <span className="footer-hint"><Icon name="shield" size={15}/>只保存在这台电脑</span>}</div><button className="button primary" type="submit" form="person-form" disabled={busy}>{busy ? '正在保存…' : '保存资料'}<Icon name="check" size={17}/></button></>}>
+    {removal ? <div className="removal-confirmation"><Icon name="info" size={28}/><h3>{removal.kind === 'person' ? `移除「${draft.name}」？` : `移除「${draft.events.find(event => event.id === removal.id)?.title || '这个日子'}」？`}</h3><p>{removal.kind === 'person' ? '这位亲友的资料、备注和日子会从本机列表移除。建议先导出备份，方便以后恢复。' : '这个日子将从编辑中的资料移除；点击「保存资料」后才会生效。'}</p><div className="notice amber"><Icon name="calendar" size={18}/><p>已经添加到外部日历的日程不会自动删除，请在日历中另行处理。</p></div>{error && <div className="notice error" role="alert"><p>{error}</p></div>}</div> : <form id="person-form" onSubmit={save} noValidate>
+      <div className="person-form-intro"><Avatar person={{ ...draft, name: draft.name || '友' }} large/><div><strong>{draft.name || '从一个名字开始'}</strong><p>记住日子，也记住那些小小的喜好。</p></div></div>
+      <div className="form-grid">
+        <label className="field"><span>姓名 <em>*</em></span><input value={draft.name} onChange={e => update({ name: e.target.value })} placeholder="怎么称呼 TA" autoComplete="off" maxLength={80} required disabled={busy}/></label>
+        <label className="field"><span>关系 <small>选填</small></span><input value={draft.relationship} onChange={e => update({ relationship: e.target.value })} placeholder="亲人、朋友、爱人…" list="relationship-options" maxLength={40} disabled={busy}/><datalist id="relationship-options"><option value="亲人"/><option value="朋友"/><option value="爱人"/><option value="同事"/></datalist></label>
+      </div>
+      <fieldset className="tone-field" disabled={busy}><legend>选一个颜色</legend>{tones.map(tone => <button key={tone.value} type="button" className={`tone-choice tone-${tone.value}${draft.tone === tone.value ? ' selected' : ''}`} aria-label={tone.name} aria-pressed={draft.tone === tone.value} onClick={() => update({ tone: tone.value })}>{draft.tone === tone.value && <Icon name="check" size={17}/>}</button>)}</fieldset>
+      <label className="field"><span>关于 TA <small>选填</small></span><textarea rows={3} value={draft.notes} onChange={e => update({ notes: e.target.value })} placeholder="喜欢的口味、忌口、聊天时提过的小心愿……想记什么都可以。" maxLength={10000} disabled={busy}/></label>
+      <div className="form-section-heading"><h3>值得记住的日子 <span>{draft.events.length}</span></h3><button className="text-button" type="button" disabled={busy} onClick={() => { const next = newEvent(); update({ events: [...draft.events, next] }); setOpenEvent(next.id); }}><Icon name="plus" size={16}/>添加日子</button></div>
+      {!draft.events.length && <div className="empty-events">可以先记下这个人，之后再补充日子。</div>}
+      {draft.events.map((event, index) => <section key={event.id} className={`event-form ${openEvent === event.id ? 'expanded' : ''}`}>
+        <button className="event-form-heading" type="button" onClick={() => setOpenEvent(openEvent === event.id ? undefined : event.id)} aria-expanded={openEvent === event.id}><span className="event-number">{String(index + 1).padStart(2, '0')}</span><strong>{event.title || '新的日子'}</strong><span className="muted">{event.calendar === 'lunar' ? '农历' : '公历'} {event.month} 月 {event.day} 日</span><Icon name="chevron" size={16}/></button>
+        <div className="event-form-fields" hidden={openEvent !== event.id}>
+          <fieldset disabled={busy}>
+            <div className="form-grid event-name-row"><label className="field"><span>类型</span><select value={event.kind} onChange={e => { const kind = e.target.value as ImportantEvent['kind']; eventUpdate(event.id, { kind, title: kind === 'birthday' ? '生日' : kind === 'anniversary' ? '纪念日' : '' }); }}><option value="birthday">生日</option><option value="anniversary">纪念日</option><option value="custom">其他日子</option></select></label><label className="field"><span>日子名称</span><input value={event.title} onChange={e => eventUpdate(event.id, { title: e.target.value })} maxLength={80} placeholder="例如：相识纪念日" required/></label></div>
+            <div className="calendar-switch" role="group" aria-label={`第 ${index + 1} 个日子的历法`}><button type="button" aria-pressed={event.calendar === 'solar'} className={event.calendar === 'solar' ? 'active' : ''} onClick={() => eventUpdate(event.id, { calendar: 'solar', isLeapMonth: false })}><Icon name="sun" size={16}/>公历（新历）</button><button type="button" aria-pressed={event.calendar === 'lunar'} className={event.calendar === 'lunar' ? 'active' : ''} onClick={() => eventUpdate(event.id, { calendar: 'lunar', day: Math.min(event.day, 30) })}><Icon name="moon" size={16}/>农历</button></div>
+            <div className="date-fields"><label className="field"><span>年份 <small>选填</small></span><input type="number" value={event.year ?? ''} onChange={e => eventUpdate(event.id, { year: e.target.value === '' ? undefined : Number(e.target.value) })} placeholder="不知道可留空" min={1900} max={2100} step={1}/></label><label className="field"><span>月</span><select value={event.month} onChange={e => eventUpdate(event.id, { month: Number(e.target.value) })}>{Array.from({ length: 12 }, (_, i) => <option key={i} value={i + 1}>{i + 1} 月</option>)}</select></label><label className="field"><span>日</span><select value={event.day} onChange={e => eventUpdate(event.id, { day: Number(e.target.value) })}>{Array.from({ length: event.calendar === 'lunar' ? 30 : 31 }, (_, i) => <option key={i} value={i + 1}>{i + 1} 日</option>)}</select></label></div>
+            {event.calendar === 'lunar' && <div className="date-rules"><label className="checkbox-line"><input type="checkbox" checked={event.isLeapMonth} onChange={e => eventUpdate(event.id, { isLeapMonth: e.target.checked })}/>这是闰 {event.month} 月的日子</label>{event.isLeapMonth && <label className="field"><span>当年没有这个闰月时</span><select value={event.leapMonthPolicy} onChange={e => eventUpdate(event.id, { leapMonthPolicy: e.target.value as ImportantEvent['leapMonthPolicy'] })}><option value="regular">使用普通同名月份</option><option value="skip">跳过该年</option></select></label>}{event.day === 30 && <p className="field-help">当年该月只有二十九时，使用当月最后一天。</p>}<p className="field-help">每年按中国农历换算成对应的公历日期。</p></div>}
+            {event.calendar === 'solar' && event.month === 2 && event.day === 29 && <label className="field date-rules"><span>平年没有 2 月 29 日时</span><select value={event.leapDayPolicy} onChange={e => eventUpdate(event.id, { leapDayPolicy: e.target.value as ImportantEvent['leapDayPolicy'] })}><option value="feb28">在 2 月 28 日记得</option><option value="mar1">在 3 月 1 日记得</option></select></label>}
+            <div className="reminder-heading"><h4><Icon name="bell" size={16}/>提醒我</h4><label className="toggle"><input aria-label={`开启${event.title || '日子'}提醒`} type="checkbox" checked={event.reminder.enabled} onChange={e => eventUpdate(event.id, { reminder: { ...event.reminder, enabled: e.target.checked } })}/><span/></label></div>
+            {event.reminder.enabled ? <>
+              <div className="channel-options" role="group" aria-label="提醒方式"><button type="button" className={event.reminder.channel === 'system' ? 'selected' : ''} aria-pressed={event.reminder.channel === 'system'} onClick={() => eventUpdate(event.id, { reminder: { ...event.reminder, channel: 'system' } })}><Icon name="bell" size={20}/><strong>系统通知</strong><small>应用在后台时提醒</small><span className="radio-dot"/></button><button type="button" className={event.reminder.channel === 'calendar' ? 'selected' : ''} aria-pressed={event.reminder.channel === 'calendar'} onClick={() => eventUpdate(event.id, { reminder: { ...event.reminder, channel: 'calendar' } })}><Icon name="calendar" size={20}/><strong>添加到日历</strong><small>导入后由日历提醒</small><span className="radio-dot"/></button></div>
+              <div className="form-grid"><label className="field"><span>提前多久</span><select value={customReminderIds.has(event.id) ? 'custom' : String(event.reminder.daysBefore)} onChange={e => { const isCustom = e.target.value === 'custom'; setCustomReminderIds(current => { const next = new Set(current); if (isCustom) next.add(event.id); else next.delete(event.id); return next; }); eventUpdate(event.id, { reminder: { ...event.reminder, daysBefore: isCustom ? 3 : Number(e.target.value) } }); }}><option value="7">提前 7 天</option><option value="15">提前 15 天</option><option value="0">当天</option><option value="custom">自定义天数</option></select></label><label className="field"><span>提醒时间</span><input type="time" value={event.reminder.time} onChange={e => eventUpdate(event.id, { reminder: { ...event.reminder, time: e.target.value } })} required/></label></div>
+              {customReminderIds.has(event.id) && <label className="field"><span>提前天数 <small>0–365 天</small></span><input type="number" min={0} max={365} step={1} value={event.reminder.daysBefore} onChange={e => eventUpdate(event.id, { reminder: { ...event.reminder, daysBefore: Number(e.target.value) } })} required/></label>}
+              <p className="field-help">{event.reminder.channel === 'system' ? '按电脑本地时间提醒一次。完全退出应用后，不会继续提醒。' : '保存后，点击日子旁的日历按钮导出文件；仍需在日历中确认导入。'}</p>
+            </> : <p className="field-help">只记住这个日子，不发送系统通知，也不生成日历提醒。</p>}
+            {event.calendarExport && <div className="notice amber"><Icon name="info" size={16}/><p>这个日子曾导出至 {event.calendarExport.throughYear} 年。修改日期、切换方式或关闭提醒，都不会自动修改日历里的旧日程，请在日历中检查。</p></div>}
+            <button className="remove-event-button" type="button" onClick={() => { if (person?.events.some(existing => existing.id === event.id)) { setError(''); setRemoval({ kind: 'event', id: event.id }); } else removeEvent(event.id); }}>{person?.events.some(existing => existing.id === event.id) ? '移除这个日子' : '取消这个新日子'}</button>
+          </fieldset>
+        </div>
+      </section>)}
+      {error && <div className="notice error" role="alert"><Icon name="info" size={18}/><p>{error}</p></div>}
+    </form>}
+  </Modal>;
+}

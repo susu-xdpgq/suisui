@@ -1,5 +1,42 @@
-# 应用目录
+# 重要日子 · 桌面应用
 
-当前仅占位。请先阅读 [首版方案](../docs/spec.md) 和 [目录约定](../docs/conventions.md)。
+Mac / Windows 本地应用。亲友资料、公历和农历生日、纪念日、自由备注，以及系统通知 / 日历导出两种方式。
 
-用户确认方案后再初始化共享的 Mac / Windows 应用。源码、测试、配置和构建产物布局须先写入约定；当前没有启动命令或可运行应用。
+## 开发
+
+需要 Node.js 22.12 及以上。本仓库不要求安装全局依赖。
+
+```sh
+npm ci --cache ../scratch/npm-cache
+npm run typecheck
+npm test
+npm run build
+npm start
+```
+
+源码目录见 [目录约定](../docs/conventions.md)。主进程是 `src/main/`，共享计算在 `src/shared/`，界面在 `src/renderer/`。
+
+## 验证与打包
+
+```sh
+npm run test:desktop
+npm run pack:mac
+npm run pack:mac:intel
+npm run pack:win
+```
+
+`test:desktop` 使用 `scratch/desktop-tests/` 的隔离虚构资料，不访问已有亲友数据或外部日历。测试文件选择器被替换为隔离目录，但实际 IPC、磁盘保存、日历导出和重启都会运行。
+
+可通过 `IMPORTANT_DAYS_EXECUTABLE` 指向打包后的应用可执行文件，复用同一套桌面集成验证。最新结果见 [v0.1.0 验证报告](../docs/validation-v0.1.0.md)。
+
+安装包在 `release/`，默认不发布、不配置 CI。Windows 安装包能构建不代表已经在 Windows 上验收。系统通知和日历导入需要在目标系统分别验证。
+
+Mac 本地预览包使用 ad-hoc 签名（不读取开发者证书或私钥），并关闭仅供正式签名配置的 hardened runtime。公开分发前仍需单独配置 Developer ID 签名、公证和相应权限。
+
+## 提醒和资料
+
+- 系统通知需要程序留在菜单栏/托盘运行；完全退出、关机或休眠时不承诺准时提醒。
+- 日历导出后，需自己打开 `.ics` 并选择账户确认导入。手机提醒依赖同步账户与通知设置。
+- 日历是一次性快照，修改资料、切换提醒方式、移除亲友不会自动修改外部日程。固定提醒时区为导出电脑时区。
+- 数据在应用设置中显示的本机目录；导出备份可以转移到另一台电脑。恢复前自动保留旧资料副本。
+- 开发测试可设置 `IMPORTANT_DAYS_DATA_DIR` 指向独立目录；此模式不会发送真实通知。

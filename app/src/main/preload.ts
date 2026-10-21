@@ -1,0 +1,12 @@
+import { contextBridge, ipcRenderer } from 'electron';
+import type { DesktopAPI } from '../shared/types';
+const api: DesktopAPI = {
+  getState: () => ipcRenderer.invoke('data:get'),
+  savePeople: people => ipcRenderer.invoke('data:save-people', people),
+  getInfo: () => ipcRenderer.invoke('app:info'),
+  exportCalendar: (personId,eventId) => ipcRenderer.invoke('calendar:export',personId,eventId),
+  exportBackup: () => ipcRenderer.invoke('backup:export'),
+  importBackup: () => ipcRenderer.invoke('backup:import'),
+  testNotification: () => ipcRenderer.invoke('notification:test'),
+};
+contextBridge.exposeInMainWorld('importantDays', api);

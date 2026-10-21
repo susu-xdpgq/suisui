@@ -2,27 +2,38 @@
 
 ## 当前状态
 
-项目在 `/Users/susu/Codex/important-days`，暂名“重要日子”。目前只有规则和首版方案，没有功能代码。
+项目在 `/Users/susu/Codex/important-days`，暂名“重要日子”。用户已于 2026-10-22 确认按方案开发第一版。v0.1.0 本地预览版已实现并完成本机验证与三种架构打包；双平台实机与日历客户端验收尚有缺口，详见 [验证报告](validation-v0.1.0.md)。
 
 用户最终选择 **Mac 和 Windows 都支持**；之前的单 Mac 选择已被替代。用户明确拒绝礼物准备状态、确认完成和持续催办。
 
-最新确认：同时提供 **系统通知 / 添加到日历**，按日子选择一种。Spec v0.3 中日历采用一次性 `.ics` 导出的首版提案；不等于自动同步，不保证点击一次就写入，更不能把文件已导出当作日历已成功添加。
+同时提供 **系统通知 / 添加到日历**，按日子选择一种。[Spec v1.0](spec.md) 是已确认范围。日历已实现一次性 `.ics` 导出；不等于自动同步，不保证点击一次就写入，文件已导出不能写成日历已成功添加。
+
+## 已实施与验证
+
+- Electron + React + TypeScript 的共享桌面界面、亲友及多个日子编辑、自由备注、公历/农历计算、近期列表、系统通知调度、日历导出及本机备份恢复已实现。
+- 36 项日期、ICS 与输入校验测试，以及 19 项存储和调度测试已通过；`npm run typecheck` 和 `git diff --check` 已通过。后续代码修改须重跑相关验证。
+- 存储已修复导入前备份与并发保存的竞争问题，并统一 20 MB 读写上限；对应回归测试通过。
+- Electron 开发运行与最终签名 Mac arm64 打包应用的实际界面集成验证均通过，包含资料录入、持久化、备份、ICS 和关闭窗口驻留。测试只使用隔离虚构资料。
+- 通知错误状态刷新已修复。Mac 包从 identity:null 改为 identity:"-"、hardenedRuntime:false，仅使用本地 ad-hoc 签名，无证书/私钥；严格签名校验通过。原生通知请求收到 show 事件，未目视确认横幅。
+- Mac arm64 / x64 DMG 和 Windows x64 EXE 已生成于 `app/release/`。Windows 与 Intel Mac 未实机验证；Apple 日历 / Outlook 实际导入、提醒时间及重复导入行为尚未验收。
+- 用户反馈原首页大标题不好，已改为「那些值得记住的日子」，24 px、自然排版。
 
 ## 接续顺序
 
-1. 阅读根目录 `AGENTS.md` 和 [spec.md](spec.md)。
-2. 查看用户是否已确认方案；当前还没有对技术提案和大改实施的明确确认。
-3. 确认后先补全 [conventions.md](conventions.md) 的源码/测试布局及真实命令，再初始化 `app/`。
-4. 优先验证系统通知和打包；Windows 尚无已确认的实机验证环境。
+1. 阅读根目录 `AGENTS.md`、[spec.md](spec.md)、[conventions.md](conventions.md) 和 [progress.md](progress.md)，检查 Git 当前修改，保留正在集成的工作。
+2. 优先根据用户试用反馈迭代；源码修改后执行对应检查并重建受影响的安装包。
+3. 在具备目标环境和用户授权后，补充 Windows / Intel Mac 实机及 Apple 日历 / Outlook 客户端验收，不把交叉构建当作实机验收。
+4. 公开分发前另行处理开发者签名、公证、Windows 图标资源编辑和下载体验；不要自行配置密钥、CI/CD、推送或发布。
 
 ## 不要误解
 
 - 没有手机/PWA任务；目前方向是双平台桌面应用。
 - 未授权 git push、公开发布、修改 CI/CD 或安装全局依赖。
-- 现有 Node/npm 可用，未新增依赖。
-- 建议技术路线是 Electron + TypeScript + React，本地 JSON；这是待确认提案，尚未成为实现事实。
+- 项目依赖已安装并用 `app/package-lock.json` 固定；没有安装全局依赖。
+- Electron + TypeScript + React、本地 JSON 已成为实现，决定见 [0002-cross-platform-desktop.md](decisions/0002-cross-platform-desktop.md)。
 - 不能用 Mac 上的构建成功代替 Windows 的安装和通知验收。
 - 系统通知需要应用后台运行；日历导入成功后由日历负责，手机提醒依赖账户同步、事件提醒和通知设置。
 - 没有访问用户日历；未来日历实测需获授权后仅添加虚构测试日程，清理/删除也须遵守授权边界。
+- `scratch/test-data/` 与 `scratch/desktop-tests/` 的测试资料保留供复查，不提交、不擅自删除。隔离测试模式不发送真实通知。
 
 最近更新：2026-10-22。

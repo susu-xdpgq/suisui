@@ -1,0 +1,61 @@
+export type Tone = 'sage' | 'rose' | 'sand' | 'blue' | 'lavender';
+export type ReminderChannel = 'system' | 'calendar';
+export interface ImportantEvent {
+  id: string;
+  title: string;
+  kind: 'birthday' | 'anniversary' | 'custom';
+  calendar: 'solar' | 'lunar';
+  month: number;
+  day: number;
+  year?: number;
+  isLeapMonth: boolean;
+  leapMonthPolicy: 'regular' | 'skip';
+  leapDayPolicy: 'feb28' | 'mar1';
+  reminder: { enabled: boolean; channel: ReminderChannel; daysBefore: number; time: string };
+  calendarExport?: { at: string; throughYear: number };
+}
+export interface Person {
+  id: string;
+  name: string;
+  relationship: string;
+  notes: string;
+  tone: Tone;
+  events: ImportantEvent[];
+}
+export interface AppData {
+  schemaVersion: 1;
+  people: Person[];
+  notificationHistory: Record<string, string>;
+}
+export interface Occurrence {
+  date: string;
+  sourceYear: number;
+  daysUntil: number;
+  age?: number;
+  adjusted: boolean;
+  adjustmentNote?: string;
+}
+export interface AppInfo {
+  version: string;
+  platform: string;
+  dataPath: string;
+  notificationSupported: boolean;
+  testMode: boolean;
+  reminderError?: string;
+}
+export interface FileResult {
+  status: 'saved' | 'cancelled';
+  path?: string;
+  throughYear?: number;
+  eventCount?: number;
+}
+export interface DesktopAPI {
+  getState(): Promise<AppData>;
+  savePeople(people: Person[]): Promise<AppData>;
+  getInfo(): Promise<AppInfo>;
+  exportCalendar(personId: string, eventId: string): Promise<FileResult>;
+  exportBackup(): Promise<FileResult>;
+  importBackup(): Promise<{ status: 'imported' | 'cancelled'; data?: AppData }>;
+  testNotification(): Promise<{ supported: boolean }>;
+}
+declare global { interface Window { importantDays: DesktopAPI } }
