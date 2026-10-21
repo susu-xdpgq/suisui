@@ -1,0 +1,29 @@
+# 临时实验：只保留说明
+scratch/*
+!scratch/README.md
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# 秘密与日志
+.env
+.env.*
+*.local
+*.log
+
+# 项目依赖、构建与打包产物
+node_modules/
+dist/
+build/
+release/
+coverage/
+.tmp/
+tmp/
+
+# 本地个人资料与备份（不应写入仓库）
+private-data/
+user-data/
