@@ -12,6 +12,7 @@ export interface ImportantEvent {
   leapMonthPolicy: 'regular' | 'skip';
   leapDayPolicy: 'feb28' | 'mar1';
   reminder: { enabled: boolean; channel: ReminderChannel; daysBefore: number; time: string };
+  sameDayOverrideDate?: string;
   calendarExport?: { at: string; throughYear: number };
 }
 export interface Person {
@@ -54,6 +55,7 @@ export interface DesktopAPI {
   savePeople(people: Person[]): Promise<AppData>;
   getInfo(): Promise<AppInfo>;
   exportCalendar(personId: string, eventId: string): Promise<FileResult>;
+  openExportedCalendar(): Promise<void>;
   exportBackup(): Promise<FileResult>;
   importBackup(): Promise<{ status: 'imported' | 'cancelled'; data?: AppData }>;
   testNotification(): Promise<{ supported: boolean }>;

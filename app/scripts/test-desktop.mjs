@@ -59,6 +59,17 @@ try{
   data=await page.evaluate(()=>window.importantDays.getState());
   assert.equal(data.people[0].notes,'修改后的喜好备注');assert.equal(data.people[0].events.length,2);
   assert.equal(data.people[0].events[1].title,'相识纪念日');assert.equal(data.people[0].events[1].reminder.daysBefore,0);
+  await page.getByRole('button',{name:'编辑测试亲友的相识纪念日',exact:true}).click();
+  assert.equal(await page.locator('.event-form-heading[aria-expanded=true] strong').innerText(),'相识纪念日');
+  await page.locator('textarea').fill('草稿保留测试');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button',{name:'继续编辑',exact:true}).click();
+  assert.equal(await page.locator('textarea').inputValue(),'草稿保留测试');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button',{name:'放弃修改',exact:true}).click();
+  await app.evaluate(({shell})=>{shell.openPath=async file=>{globalThis.verifiedOpen=file;return '';};});
+  await page.getByRole('button',{name:'用日历打开',exact:true}).click();
+  assert.equal(await app.evaluate(()=>globalThis.verifiedOpen),calendarPath);
   await page.getByRole('button',{name:'设置',exact:true}).click();
   const backupPath=join(run,'backup.json');
   await app.evaluate(({dialog},file)=>{dialog.showSaveDialog=async()=>({canceled:false,filePath:file});},backupPath);
@@ -79,12 +90,28 @@ try{
   // Show the fictional demo in this isolated run only; no real user data is touched.
   await page.evaluate(()=>window.importantDays.savePeople([]));await page.reload();
   await page.getByRole('button',{name:'先看看虚构示例',exact:true}).click();
-  await page.getByRole('heading',{name:'小满（示例）',exact:true}).waitFor();
-  await page.getByRole('button',{name:'关闭提示',exact:true}).click();
+  await page.getByRole('button',{name:'编辑小满（示例）的生日',exact:true}).waitFor();
+  assert.equal((await page.evaluate(()=>window.importantDays.getState())).people.length,0);
   await page.screenshot({path:join(run,'preview.png'),animations:'disabled'});
   await page.getByRole('button',{name:'编辑妈妈（示例）的生日',exact:true}).click();
   await page.screenshot({path:join(run,'editor.png'),animations:'disabled'});
   await page.getByRole('button',{name:'关闭面板',exact:true}).click();
+  await page.getByRole('button',{name:'退出示例',exact:true}).click();
+  await page.getByRole('button',{name:'记下第一位亲友',exact:true}).waitFor();
+  assert.equal((await page.evaluate(()=>window.importantDays.getState())).people.length,0);
+  await page.getByRole('button',{name:'记下第一位亲友',exact:true}).click();
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  await page.getByPlaceholder('怎么称呼 TA').fill('临近生日测试');
+  await page.getByRole('combobox',{name:'月',exact:true}).selectOption(String(tomorrow.getMonth()+1));
+  await page.getByRole('combobox',{name:'日',exact:true}).selectOption(String(tomorrow.getDate()));
+  await page.getByRole('button',{name:/仅这次改为当天/}).click();
+  await page.getByRole('button',{name:'保存资料',exact:true}).click();
+  await page.getByRole('dialog').waitFor({state:'hidden'});
+  const upcoming = (await page.evaluate(()=>window.importantDays.getState())).people[0].events[0];
+  const localDate = [tomorrow.getFullYear(),String(tomorrow.getMonth()+1).padStart(2,'0'),String(tomorrow.getDate()).padStart(2,'0')].join('-');
+  assert.equal(upcoming.sameDayOverrideDate,localDate);
+  assert.equal(upcoming.reminder.daysBefore,7);
   // A closed window must keep the process alive with a tray, and can be reopened.
   await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].close());
   assert.equal(await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].isVisible()),false);

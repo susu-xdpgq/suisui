@@ -90,12 +90,27 @@ describe('quiet one-time system reminders', () => {
     expect(dueNotifications(data, new Date(2026, 9, 15, 9, 0, 20), startup)).toEqual([]);
   });
 
-  it('assigns different stable receipts to later years and changed reminder times', () => {
+  it('assigns different stable receipts to later years but keeps a receipt after changing the time', () => {
     const occurrences = getOccurrences(event, new Date(2026, 9, 1), 2);
     expect(occurrences).toHaveLength(2);
     const key = notificationKey(person, event, occurrences[0]);
     expect(key).toMatch(/^[a-f0-9]{64}$/);
     expect(notificationKey(person, event, occurrences[1])).not.toBe(key);
-    expect(notificationKey(person, { ...event, reminder: { ...event.reminder, time: '10:00' } }, occurrences[0])).not.toBe(key);
+    expect(notificationKey(person, { ...event, reminder: { ...event.reminder, time: '10:00' } }, occurrences[0])).toBe(key);
   });
+});
+
+it('uses the one-time override for both scheduling and the exported alarm', async () => {
+  const { buildCalendar } = await import('../src/shared/ics');
+  const { parseBackup } = await import('../src/shared/validation');
+  const date = new Date(2026, 9, 22, 9, 0, 5);
+  const data = parseBackup(dataWith([{ ...event, sameDayOverrideDate: '2026-10-22' }]));
+  const savedEvent = data.people[0].events[0];
+  const due = dueNotifications(data, date, new Date(date.getTime() - 10000));
+  expect(due).toHaveLength(1);
+  const exported = buildCalendar(person, savedEvent, new Date(2026, 9, 20), 2);
+  const timestamps = [new Date(2026, 9, 22, 9), new Date(2027, 9, 15, 9)];
+  for (const time of timestamps) {
+    expect(exported.content).toContain('TRIGGER;VALUE=DATE-TIME:' + time.toISOString().replace(/[-:]/g, '').replace('.000',''));
+  }
 });

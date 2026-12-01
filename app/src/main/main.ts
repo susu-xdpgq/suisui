@@ -1,9 +1,10 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, Notification, Tray } from 'electron';
-import { readFile, writeFile, stat } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, Notification, shell, Tray } from 'electron';
+import { copyFile, readFile, stat } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { extname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DataStore } from './storage';
-import { dueNotifications } from './scheduler';
+import { DataStore, MAX_DATA_BYTES, writeAtomic } from './storage';
+import { dueNotifications, type DueNotification } from './scheduler';
 import { buildCalendar } from '../shared/ics';
 import { formatLocalDate } from '../shared/calendar';
 import { parseBackup } from '../shared/validation';
@@ -17,7 +18,7 @@ let tray:Tray|null=null;
 let quitting=false;
 let store:DataStore;
 let timer:NodeJS.Timeout|undefined;
-let checking=false;
+
 let lastCheck=new Date();
 let reminderError: string|undefined;
 const uiPath=join(__dirname,'../renderer/index.html');
@@ -61,7 +62,43 @@ async function saveDialog(name:string,extension:string,title:string):Promise<str
   const result=await dialog.showSaveDialog(mainWindow!,{title,defaultPath:name,filters:[{name:extension.toUpperCase(),extensions:[extension]}]});
   return result.canceled?undefined:result.filePath;
 }
+async function readBackup(file: string) {
+  if ((await stat(file)).size > MAX_DATA_BYTES) throw new Error('备份超过 20 MB。');
+  const bytes = await readFile(file);
+  if (bytes.length > MAX_DATA_BYTES) throw new Error('备份超过 20 MB。');
+  try { return parseBackup(JSON.parse(bytes.toString('utf8'))); }
+  catch { throw new Error('备份格式无效，原资料已保留。'); }
+}
+
+async function recoverOnStartup(): Promise<boolean> {
+  for (;;) {
+    const choice = await dialog.showMessageBox({
+      type: 'warning', message: '无法读取本机资料', detail: '选择以前导出的备份恢复。当前资料文件将另存一份。',
+      buttons: ['退出', '选择备份恢复'], defaultId: 1, cancelId: 0,
+    });
+    if (choice.response !== 1) return false;
+    const selected = await dialog.showOpenDialog({ properties: ['openFile'], filters: [{ name: '资料备份', extensions: ['json'] }] });
+    if (selected.canceled || !selected.filePaths.length) continue;
+    try {
+      const backup = await readBackup(selected.filePaths[0]);
+      const confirm = await dialog.showMessageBox({message: `恢复这份备份中的 ${backup.people.length} 位亲友？`, buttons: ['取消','恢复'],defaultId:0,cancelId:0});
+      if (confirm.response !== 1) continue;
+      await copyFile(store.filePath, join(store.directory, `before-recovery-${randomUUID()}.json`));
+      await store.savePeople(backup.people);
+      return true;
+    } catch (error) {
+      dialog.showErrorBox('恢复未完成', error instanceof Error ? error.message : '请检查备份和目录权限。');
+    }
+  }
+}
+
 function registerIPC(){
+  let lastCalendar: string | undefined;
+  handle('calendar:open-last', async () => {
+    if (!lastCalendar || extname(lastCalendar).toLowerCase() !== '.ics') throw new Error('请先导出日历文件。');
+    const error = await shell.openPath(lastCalendar);
+    if (error) throw new Error('系统无法打开日历文件。请在日历应用中选择导入。');
+  });
   handle('data:get',()=>store.snapshot());
   handle('data:save-people',async input=>store.savePeople(input));
   handle('app:info',()=>({version:app.getVersion(),platform:process.platform,dataPath:store.directory,notificationSupported:Notification.isSupported(),testMode,reminderError}));
@@ -76,7 +113,9 @@ function registerIPC(){
     const safeName=`${person.name}-${event.title}`.replace(/[\\/:*?"<>|\x00-\x1f]/g,'-').slice(0,100);
     const destination=await saveDialog(`${safeName}.ics`,'ics','导出日历文件');
     if(!destination)return{status:'cancelled'};
-    await writeFile(destination,result.content,'utf8');
+    if (extname(destination).toLowerCase() !== '.ics') throw new Error('文件名需要以 .ics 结尾。');
+    await writeAtomic(destination, result.content);
+    lastCalendar = destination;
     await store.markExported(personId,eventId,result.throughYear);
     return{status:'saved',path:destination,throughYear:result.throughYear,eventCount:result.eventCount};
   });
@@ -84,17 +123,14 @@ function registerIPC(){
     const destination=await saveDialog(`重要日子-备份-${formatLocalDate(new Date())}.json`,'json','导出资料备份');
     if(!destination)return{status:'cancelled'};
     const data=store.snapshot();
-    await writeFile(destination,JSON.stringify({...data,notificationHistory:{}},null,2),'utf8');
+    await writeAtomic(destination,JSON.stringify({...data,notificationHistory:{}},null,2));
     return{status:'saved',path:destination};
   });
   handle('backup:import',async()=>{
     const selection=await dialog.showOpenDialog(mainWindow!,{title:'选择重要日子备份',filters:[{name:'JSON 备份',extensions:['json']}],properties:['openFile']});
     if(selection.canceled||!selection.filePaths[0])return{status:'cancelled'};
     const selected=selection.filePaths[0];
-    if((await stat(selected)).size>20*1024*1024)throw new Error('备份过大，暂不支持超过 20 MB 的文件。');
-    let parsed:unknown;
-    try{parsed=JSON.parse(await readFile(selected,'utf8'));}catch{throw new Error('这不是可读取的 JSON 备份，现有资料未修改。');}
-    const validated=parseBackup(parsed);
+    const validated = await readBackup(selected);
     const confirmation=await dialog.showMessageBox(mainWindow!,{type:'question',title:'恢复资料备份',message:`将恢复 ${validated.people.length} 位亲友的资料`,detail:'这会替换应用内当前资料。恢复前会自动保留一份本机备份；已导入外部日历的日程不受影响。',buttons:['取消','备份当前资料并恢复'],defaultId:0,cancelId:0,noLink:true});
     if(confirmation.response!==1)return{status:'cancelled'};
     return{status:'imported',data:await store.importData(validated)};
@@ -111,28 +147,55 @@ function registerIPC(){
     return{supported};
   });
 }
-async function checkReminders(){
-  if(checking)return;checking=true;
-  const now=new Date();const previous=lastCheck;lastCheck=now;
-  try{
-    if(!Notification.isSupported())return;
-    const due=dueNotifications(store.snapshot(),now,previous);
-    for(const item of due){
-      // Persist the receipt before dispatch so a crash/relaunch cannot create a notification loop.
-      await store.markNotified(item.key,now);
-      if(!testMode){
-        const days=item.occurrence.daysUntil;
-        const notification=new Notification({title:`${item.person.name} · ${item.event.title}`,body:days===0?'今天是这个重要的日子。':`还有 ${days} 天，${item.occurrence.date}。`,silent:false});
-        notification.on('click',showWindow);
-        notification.on('failed',()=>{reminderError='最近一次系统通知未能发出，请检查系统通知设置。';});
-        notification.show();
-      }
+const pending = new Map<string, Notification>();
+const attempted = new Map<string, {count: number; retryAt: number; trigger: number}>();
+let sessionStart = new Date();
+
+function dispatch(item: DueNotification, now: Date) {
+  const { key, event, person, occurrence } = item;
+  const trigger = item.trigger.getTime();
+  const prior = attempted.get(key);
+  if (pending.has(key) || (prior && (prior.retryAt > now.getTime() || prior.count >= 2))) return;
+  const attempt = { count: (prior?.count ?? 0) + 1, retryAt: Infinity, trigger };
+  attempted.set(key, attempt);
+  const accepted = async () => {
+    if (attempt.count > 1) reminderError = undefined;
+    try { await store.markNotified(key, new Date()); }
+    catch { reminderError = '系统已接收通知，但发送记录未能保存。'; }
+    finally { pending.delete(key); }
+  };
+  if (testMode) { void accepted(); return; }
+  const failed = (error: string) => {
+    pending.delete(key);
+    reminderError = '最近一次系统通知发送失败，请在设置中检查通知权限。';
+    if (!/denied|not allowed|UNErrorDomain.*1\b/i.test(error)) attempt.retryAt = Date.now() + 15_000;
+  };
+  try {
+    const days = occurrence.daysUntil;
+    const notification = new Notification({ title: `${person.name} · ${event.title}`, body: days === 0 ? '今天是这个重要的日子。' : `还有 ${days} 天，${occurrence.date}。` });
+    pending.set(key, notification);
+    notification.once('click', showWindow);
+    notification.once('failed', (_event, error) => failed(error));
+    notification.once('show', () => { void accepted(); });
+    notification.show();
+  } catch { failed(''); }
+}
+
+function checkReminders() {
+  const now = new Date();
+  const previous = lastCheck;
+  lastCheck = now;
+  try {
+    for (const [key, attempt] of attempted) {
+      if (now.getTime() - attempt.trigger > 90_000) { attempted.delete(key); pending.delete(key); }
     }
-  }catch{
-    reminderError='提醒检查未完成，资料已保留。请重新打开应用或检查资料目录的可写权限。';
-    process.stderr.write('[ImportantDays] Reminder check failed; data retained.\n');
-  }
-  finally{checking=false;}
+    const start = attempted.size ? sessionStart : previous;
+    const due = dueNotifications(store.snapshot(), now, start);
+    if (!due.length || !Notification.isSupported()) return;
+    for (const item of due) {
+      if (item.trigger > previous || attempted.has(item.key)) dispatch(item, now);
+    }
+  } catch { reminderError = '提醒检查未完成，请重新打开应用检查。'; }
 }
 if(singleInstance){
   app.on('second-instance',showWindow);
@@ -140,14 +203,14 @@ if(singleInstance){
     if(process.platform==='darwin')app.dock?.setIcon(iconPath);
     store=new DataStore(app.getPath('userData'));
     try{await store.initialize();}catch{
-      dialog.showErrorBox('资料读取失败','现有资料已保留，应用不会覆盖它。请检查资料文件或从备份恢复后再打开。');app.quit();return;
+      if (!await recoverOnStartup()) { app.quit(); return; }
     }
     Menu.setApplicationMenu(Menu.buildFromTemplate([
       ...(process.platform==='darwin'?[{label:'重要日子',submenu:[{role:'about' as const},{type:'separator' as const},{role:'hide' as const},{role:'hideOthers' as const},{type:'separator' as const},{label:'退出重要日子',accelerator:'Cmd+Q',click:()=>{quitting=true;app.quit();}}]}]:[]),
       {label:'编辑',submenu:[{role:'undo'},{role:'redo'},{type:'separator'},{role:'cut'},{role:'copy'},{role:'paste'},{role:'selectAll'}]},
       {label:'窗口',submenu:[{role:'minimize'},{label:'显示主窗口',click:showWindow}]},
     ]));
-    registerIPC();createTray();createWindow();lastCheck=new Date();timer=setInterval(()=>void checkReminders(),15000);
+    registerIPC();createTray();createWindow();sessionStart=lastCheck=new Date();timer=setInterval(()=>void checkReminders(),15000);
     app.on('activate',showWindow);
   });
 }

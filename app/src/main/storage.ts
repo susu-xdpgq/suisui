@@ -1,11 +1,17 @@
 import { mkdir, readFile, writeFile, rename, stat } from 'node:fs/promises';
-import { join } from 'node:path';
+import { preserveDeliveredYears } from './scheduler';
+import { dirname, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import type { AppData } from '../shared/types';
 import { parseBackup, validatePeople } from '../shared/validation';
 
 export function emptyData(): AppData { return {schemaVersion:1,people:[],notificationHistory:{}}; }
 export const MAX_DATA_BYTES=20*1024*1024;
+export async function writeAtomic(destination: string, contents: string): Promise<void> {
+  const temporary = join(dirname(destination), `important-days-${randomUUID()}.pending`);
+  await writeFile(temporary, contents, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
+  await rename(temporary, destination);
+}
 export class DataStore {
   private state: AppData = emptyData();
   private queue: Promise<unknown> = Promise.resolve();
@@ -29,6 +35,7 @@ export class DataStore {
       }
     }
     this.state={...validated,notificationHistory:history};
+    preserveDeliveredYears(this.state);
   }
   snapshot(): AppData { return structuredClone(this.state); }
   private mutate(update:(current:AppData)=>AppData|Promise<AppData>): Promise<AppData> {
@@ -37,9 +44,7 @@ export class DataStore {
       const serialized=JSON.stringify(next,null,2);
       if(Buffer.byteLength(serialized)>MAX_DATA_BYTES) throw new Error('资料总量超过 20 MB，本次未保存；请缩短备注后重试。');
       // Write a complete sibling first; a failed write never overwrites the last good file.
-      const temporary=join(this.directory,`people-${randomUUID()}.pending`);
-      await writeFile(temporary,serialized,'utf8');
-      await rename(temporary,this.filePath);
+      await writeAtomic(this.filePath, serialized);
       this.state=next;
       return this.snapshot();
     });

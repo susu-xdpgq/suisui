@@ -110,7 +110,7 @@ export function getReminderDate(event: ImportantEvent, occurrence: Occurrence): 
   }
   const date = parseLocalDate(occurrence.date);
   const [hours, minutes] = event.reminder.time.split(':').map(Number);
-  date.setDate(date.getDate() - event.reminder.daysBefore);
+  if (event.sameDayOverrideDate !== occurrence.date) date.setDate(date.getDate() - event.reminder.daysBefore);
   date.setHours(hours, minutes, 0, 0);
   return date;
 }

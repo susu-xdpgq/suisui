@@ -5,6 +5,7 @@ const api: DesktopAPI = {
   savePeople: people => ipcRenderer.invoke('data:save-people', people),
   getInfo: () => ipcRenderer.invoke('app:info'),
   exportCalendar: (personId,eventId) => ipcRenderer.invoke('calendar:export',personId,eventId),
+  openExportedCalendar: () => ipcRenderer.invoke('calendar:open-last'),
   exportBackup: () => ipcRenderer.invoke('backup:export'),
   importBackup: () => ipcRenderer.invoke('backup:import'),
   testNotification: () => ipcRenderer.invoke('notification:test'),

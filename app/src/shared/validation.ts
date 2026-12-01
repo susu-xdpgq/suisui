@@ -67,7 +67,7 @@ function identifier(input: unknown, path: string, seen: Set<string>): string {
 }
 
 function eventValue(input: unknown, path: string, seen: Set<string>): ImportantEvent {
-  const value = record(input, path, ['id', 'title', 'kind', 'calendar', 'month', 'day', 'year', 'isLeapMonth', 'leapMonthPolicy', 'leapDayPolicy', 'reminder', 'calendarExport']);
+  const value = record(input, path, ['id', 'title', 'kind', 'calendar', 'month', 'day', 'year', 'isLeapMonth', 'leapMonthPolicy', 'leapDayPolicy', 'reminder', 'calendarExport', 'sameDayOverrideDate']);
   const reminder = record(value.reminder, `${path}.reminder`, ['enabled', 'channel', 'daysBefore', 'time']);
   const result: ImportantEvent = {
     id: identifier(value.id, `${path}.id`, seen),
@@ -99,6 +99,11 @@ function eventValue(input: unknown, path: string, seen: Set<string>): ImportantE
       if (!month) fail(path, '所填年份没有这个闰月');
       if (result.day > month.getDayCount()) fail(path, '所填年份的这个农历月没有三十');
     }
+  }
+  if (value.sameDayOverrideDate !== undefined) {
+    const date = textValue(value.sameDayOverrideDate, path, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date) fail(path, '本次提醒日期无效');
+    result.sameDayOverrideDate = date;
   }
   if (value.calendarExport !== undefined) {
     const exported = record(value.calendarExport, `${path}.calendarExport`, ['at', 'throughYear']);
