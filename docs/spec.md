@@ -13,7 +13,7 @@
 
 用户已选择同时提供两种提醒方式：系统通知，或添加到日历。目标是让不愿常开电脑应用的人能够通过日历接收提醒。
 
-目标是桌面应用，支持 Mac 和 Windows。用户考虑以后通过 GitHub 给其他人下载。源码（MIT 许可证）和 v0.1.3 Apple Silicon 预览安装包已经在用户授权下公开在 GitHub（[仓库](https://github.com/susu-xdpgq/suisui)、[Releases](https://github.com/susu-xdpgq/suisui/releases)），每次推送和发布仍要先问；配置 CI/CD 或修改签名密钥还没授权。
+目标是桌面应用，支持 Mac 和 Windows。用户考虑以后通过 GitHub 给其他人下载。源码（MIT 许可证）和 v0.1.3 预览安装包（Mac 两种芯片和 Windows）已经在用户授权下公开在 GitHub（[仓库](https://github.com/susu-xdpgq/suisui)、[Releases](https://github.com/susu-xdpgq/suisui/releases)），每次推送和发布仍要先问；配置 CI/CD 或修改签名密钥还没授权。
 
 ## 2. 首版范围提案
 
