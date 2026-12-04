@@ -4,12 +4,11 @@
 
 应用名「岁岁」（原暂名「重要日子」），当前试用包是 v0.1.3 Apple Silicon，在 `app/release/v0.1.3/arm64/`。v0.1.1 的三平台产物还在 `app/release/v0.1.1/`。改动和验证见 [进度](progress.md)。
 
-- 2026-12-02 的表单小修、12-04 的方向 A 界面改版和改名换图标，都已包含在 v0.1.3 里。这些改动都没提交 Git。
+- 2026-12-02 的表单小修、12-04 的方向 A 界面改版和改名换图标，都已包含在 v0.1.3 里。这些改动已提交 Git，并推到公开仓库 [susu-xdpgq/suisui](https://github.com/susu-xdpgq/suisui)。
 - 界面规则见 [桌面界面约定](../design/ui/desktop.md)，图标素材和重新生成方法见 [app-icon](../design/assets/app-icon/README.md)，哪些内部标识保留旧名见 [ADR-0003](decisions/0003-rename-suisui.md)。
 - 2026-12-04 已从 v0.1.3 DMG 装到 `/Applications/岁岁.app`，资料在 `~/Library/Application Support/岁岁`。以后重新打包要重装一次，装之前先退出正在运行的岁岁。
 - 待验：Intel Mac 和 Windows 包按新名字重打和实机验证；菜单栏托盘图标的目视确认，本机菜单栏太满看不到。
 - 已知缺口：`win.signAndEditExecutable: false` 会让打包器跳过往 Windows 的 exe 里写图标，装好后的应用和快捷方式会显示默认图标。重打 Windows 包时要一起解决：Codex 建议改成 `signExecutable: false`，但在 Mac 上交叉构建能不能写入 exe 资源要实测。
-- 提交 Git 时记得带上新文件：`design/assets/app-icon/`、`app/resources/` 里新增的托盘图、`docs/decisions/0003-rename-suisui.md`。界面构建要用到 `sprite-16.png`，少了它会构建失败。
 - 2026-12-04 经用户同意移到废纸篓：旧资料文件夹 `~/Library/Application Support/重要日子`（只有缓存）、从没用过的 `release/v0.1.2/`。`release/v0.1.1/` 留作历史产物。
 
 ## v0.1.0 历史记录
@@ -40,7 +39,7 @@
 ## 不要误解
 
 - 没有手机/PWA任务；目前方向是双平台桌面应用。
-- 未授权 git push、公开发布、修改 CI/CD 或安装全局依赖。
+- 源码已于 2026-12-04 经用户同意推到公开仓库 [susu-xdpgq/suisui](https://github.com/susu-xdpgq/suisui)（远程名 `origin`）。以后每次推送仍要先问；未授权在 GitHub 放安装包、修改 CI/CD 或安装全局依赖。
 - 项目依赖已安装并用 `app/package-lock.json` 固定；没有安装全局依赖。
 - Electron + TypeScript + React、本地 JSON 已成为实现，决定见 [0002-cross-platform-desktop.md](decisions/0002-cross-platform-desktop.md)。
 - 不能用 Mac 上的构建成功代替 Windows 的安装和通知验收。

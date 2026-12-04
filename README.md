@@ -23,4 +23,4 @@ Mac arm64 / Intel DMG 和 Windows x64 EXE 位于 `app/release/`。Mac 本地 ad-
 - `design/`：界面稿、参考和素材。
 - `scratch/`：不提交的临时验证资料。
 
-首版目标是分别交付 Mac 和 Windows 本地测试包。公开上传 GitHub、发布、CI/CD 和签名凭据配置不包含在本次开发授权内。
+首版目标是分别交付 Mac 和 Windows 本地测试包。源码公开在 [GitHub](https://github.com/susu-xdpgq/suisui)，仓库里不放安装包；发布安装包、CI/CD 和签名凭据配置不包含在本次开发授权内。
