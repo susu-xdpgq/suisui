@@ -13,7 +13,7 @@
 
 用户已选择同时提供两种提醒方式：系统通知，或添加到日历。目标是让不愿常开电脑应用的人能够通过日历接收提醒。
 
-目标是桌面应用，支持 Mac 和 Windows。用户考虑以后通过 GitHub 给其他人下载。源码已经在用户授权下公开在 GitHub（[susu-xdpgq/suisui](https://github.com/susu-xdpgq/suisui)），每次推送仍要先问；在 GitHub 放安装包供人下载、配置 CI/CD 或修改签名密钥都还没授权。
+目标是桌面应用，支持 Mac 和 Windows。用户考虑以后通过 GitHub 给其他人下载。源码（MIT 许可证）和 v0.1.3 Apple Silicon 预览安装包已经在用户授权下公开在 GitHub（[仓库](https://github.com/susu-xdpgq/suisui)、[Releases](https://github.com/susu-xdpgq/suisui/releases)），每次推送和发布仍要先问；配置 CI/CD 或修改签名密钥还没授权。
 
 ## 2. 首版范围提案
 
@@ -96,7 +96,7 @@
 - 日历：生成遵循 iCalendar 标准的日程和单次 VALARM，验证时区、换行转义、提前 7/15 天与指定时刻；分别验证 Apple 日历与 Outlook。当前只定导出方向，不获取任何人的日历访问权限。
 - 打包：建议 electron-builder，Mac 目标 `.dmg`，Windows 目标安装 `.exe`；最终以实际构建结果为准。
 - 体系结构：建议先覆盖 Mac Apple Silicon / Intel 和 Windows x64；未实测的平台或架构必须明确标注。
-- 远程仓库只放源码，经用户同意才推送；不建 CI/CD、自动发布、签名密钥或联网后台。用户批准开发不等于批准这些操作。
+- 远程仓库放源码，安装包只放 Releases；推送和发布都要用户同意。不建 CI/CD、自动发布、签名密钥或联网后台。用户批准开发不等于批准这些操作。
 
 ## 7. 风险与验证计划
 

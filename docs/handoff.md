@@ -2,7 +2,7 @@
 
 ## 当前版本
 
-应用名「岁岁」（原暂名「重要日子」），当前试用包是 v0.1.3 Apple Silicon，在 `app/release/v0.1.3/arm64/`。v0.1.1 的三平台产物还在 `app/release/v0.1.1/`。改动和验证见 [进度](progress.md)。
+应用名「岁岁」（原暂名「重要日子」），当前试用包是 v0.1.3 Apple Silicon，在 `app/release/v0.1.3/arm64/`，也放在 GitHub 的 [Releases](https://github.com/susu-xdpgq/suisui/releases)（标为预发布）。v0.1.1 的三平台产物还在 `app/release/v0.1.1/`。改动和验证见 [进度](progress.md)。
 
 - 2026-12-02 的表单小修、12-04 的方向 A 界面改版和改名换图标，都已包含在 v0.1.3 里。这些改动已提交 Git，并推到公开仓库 [susu-xdpgq/suisui](https://github.com/susu-xdpgq/suisui)。
 - 界面规则见 [桌面界面约定](../design/ui/desktop.md)，图标素材和重新生成方法见 [app-icon](../design/assets/app-icon/README.md)，哪些内部标识保留旧名见 [ADR-0003](decisions/0003-rename-suisui.md)。
@@ -34,12 +34,12 @@
 1. 阅读根目录 `AGENTS.md`、[spec.md](spec.md)、[conventions.md](conventions.md) 和 [progress.md](progress.md)，检查 Git 当前修改，保留正在集成的工作。
 2. 优先根据用户试用反馈迭代；源码修改后执行对应检查并重建受影响的安装包。
 3. 在具备目标环境和用户授权后，补充 Windows / Intel Mac 实机及 Apple 日历 / Outlook 客户端验收，不把交叉构建当作实机验收。
-4. 公开分发前另行处理开发者签名、公证、Windows 图标资源编辑和下载体验；不要自行配置密钥、CI/CD、推送或发布。
+4. 正式分发前另行处理开发者签名、公证、Windows 图标资源编辑和下载体验；不要自行配置密钥、CI/CD、推送或发布。
 
 ## 不要误解
 
 - 没有手机/PWA任务；目前方向是双平台桌面应用。
-- 源码已于 2026-12-04 经用户同意推到公开仓库 [susu-xdpgq/suisui](https://github.com/susu-xdpgq/suisui)（远程名 `origin`）。以后每次推送仍要先问；未授权在 GitHub 放安装包、修改 CI/CD 或安装全局依赖。
+- 源码已于 2026-12-04 经用户同意推到公开仓库 [susu-xdpgq/suisui](https://github.com/susu-xdpgq/suisui)（远程名 `origin`）。许可证是 MIT。以后每次推送和发布仍要先问；未授权修改 CI/CD 或安装全局依赖。
 - 项目依赖已安装并用 `app/package-lock.json` 固定；没有安装全局依赖。
 - Electron + TypeScript + React、本地 JSON 已成为实现，决定见 [0002-cross-platform-desktop.md](decisions/0002-cross-platform-desktop.md)。
 - 不能用 Mac 上的构建成功代替 Windows 的安装和通知验收。

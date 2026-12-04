@@ -4,7 +4,7 @@
   "private": true,
   "description": "A quiet place for the people and dates that matter.",
   "author": "岁岁",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "main": "dist/main/main.cjs",
   "scripts": {
     "typecheck": "tsc --noEmit",
