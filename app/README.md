@@ -29,7 +29,7 @@ npm run pack:win
 
 可通过 `IMPORTANT_DAYS_EXECUTABLE` 指向打包后的应用可执行文件，复用同一套桌面集成验证。最新结果见 [进度](../docs/progress.md)，v0.1.0 的完整验证见 [验证报告](../docs/validation-v0.1.0.md)。
 
-安装包在 `release/`，默认不发布、不配置 CI。Windows 安装包能构建不代表已经在 Windows 上验收。系统通知和日历导入需要在目标系统分别验证。
+安装包在 `release/`，不进仓库；放到 GitHub Releases 须经用户同意，不配置 CI。Windows 安装包能构建不代表已经在 Windows 上验收。系统通知和日历导入需要在目标系统分别验证。
 
 Mac 本地预览包使用 ad-hoc 签名（不读取开发者证书或私钥），并关闭仅供正式签名配置的 hardened runtime。公开分发前仍需单独配置 Developer ID 签名、公证和相应权限。
 

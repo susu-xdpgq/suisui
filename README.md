@@ -2,7 +2,7 @@
 
 记录亲友的生日、纪念日和喜好，在约定时间轻量提醒的 Mac / Windows 桌面应用。
 
-当前本地试用版为 v0.1.3（Apple Silicon），安装包在 `app/release/v0.1.3/arm64/`。更新及测试结果见 [进度](docs/progress.md)。
+当前试用版是 v0.1.3，只支持 Apple 芯片的 Mac，在 [Releases](https://github.com/susu-xdpgq/suisui/releases) 下载，安装步骤写在发布页里。更新及测试结果见 [进度](docs/progress.md)。
 
 v0.1.0 历史记录： 本地预览版已实现并打包。55 项逻辑测试通过；Mac Apple Silicon 打包应用已通过实际窗口操作、日历导出、备份恢复、重启保留和关闭窗口继续驻留的集成验证。首页标题已按用户反馈改为「那些值得记住的日子」。
 
@@ -23,4 +23,8 @@ Mac arm64 / Intel DMG 和 Windows x64 EXE 位于 `app/release/`。Mac 本地 ad-
 - `design/`：界面稿、参考和素材。
 - `scratch/`：不提交的临时验证资料。
 
-首版目标是分别交付 Mac 和 Windows 本地测试包。源码公开在 [GitHub](https://github.com/susu-xdpgq/suisui)，仓库里不放安装包；发布安装包、CI/CD 和签名凭据配置不包含在本次开发授权内。
+首版目标是分别交付 Mac 和 Windows 本地测试包。源码公开在 [GitHub](https://github.com/susu-xdpgq/suisui)；安装包不进仓库，经用户同意后放在 [Releases](https://github.com/susu-xdpgq/suisui/releases)。CI/CD 和签名凭据配置不包含在本次开发授权内。
+
+## 许可证
+
+[MIT](LICENSE)。
