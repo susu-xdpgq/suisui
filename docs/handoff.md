@@ -2,7 +2,15 @@
 
 ## 当前版本
 
-v0.1.1 产物位于 app/release/v0.1.1/ 的 arm64、intel、windows 子目录。改动和验证见 [进度](progress.md)。已从旧版加载到正式资料中的示例可能已被用户编辑，本次不会自动移除。旧版可正常升级；使用“仅这次”后应继续使用新版读取资料。
+应用名「岁岁」（原暂名「重要日子」），当前试用包是 v0.1.3 Apple Silicon，在 `app/release/v0.1.3/arm64/`。v0.1.1 的三平台产物还在 `app/release/v0.1.1/`。改动和验证见 [进度](progress.md)。
+
+- 2026-12-02 的表单小修、12-04 的方向 A 界面改版和改名换图标，都已包含在 v0.1.3 里。这些改动都没提交 Git。
+- 界面规则见 [桌面界面约定](../design/ui/desktop.md)，图标素材和重新生成方法见 [app-icon](../design/assets/app-icon/README.md)，哪些内部标识保留旧名见 [ADR-0003](decisions/0003-rename-suisui.md)。
+- 2026-12-04 已从 v0.1.3 DMG 装到 `/Applications/岁岁.app`，资料在 `~/Library/Application Support/岁岁`。以后重新打包要重装一次，装之前先退出正在运行的岁岁。
+- 待验：Intel Mac 和 Windows 包按新名字重打和实机验证；菜单栏托盘图标的目视确认，本机菜单栏太满看不到。
+- 已知缺口：`win.signAndEditExecutable: false` 会让打包器跳过往 Windows 的 exe 里写图标，装好后的应用和快捷方式会显示默认图标。重打 Windows 包时要一起解决：Codex 建议改成 `signExecutable: false`，但在 Mac 上交叉构建能不能写入 exe 资源要实测。
+- 提交 Git 时记得带上新文件：`design/assets/app-icon/`、`app/resources/` 里新增的托盘图、`docs/decisions/0003-rename-suisui.md`。界面构建要用到 `sprite-16.png`，少了它会构建失败。
+- 2026-12-04 经用户同意移到废纸篓：旧资料文件夹 `~/Library/Application Support/重要日子`（只有缓存）、从没用过的 `release/v0.1.2/`。`release/v0.1.1/` 留作历史产物。
 
 ## v0.1.0 历史记录
 
@@ -40,4 +48,4 @@ v0.1.1 产物位于 app/release/v0.1.1/ 的 arm64、intel、windows 子目录。
 - 没有访问用户日历；未来日历实测需获授权后仅添加虚构测试日程，清理/删除也须遵守授权边界。
 - `scratch/test-data/` 与 `scratch/desktop-tests/` 的测试资料保留供复查，不提交、不擅自删除。隔离测试模式不发送真实通知。
 
-最近更新：2026-10-22。
+最近更新：2026-12-04（改名岁岁、v0.1.3）。

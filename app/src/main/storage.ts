@@ -73,7 +73,7 @@ export class DataStore {
   async importData(input:unknown):Promise<AppData> {
     const imported=parseBackup(input);
     return this.mutate(async current=>{
-      // An imported file is a new local schedule; do not carry notification receipts from another computer.
+      // Keep this computer's delivery receipts; parseBackup already dropped the receipts stored in the backup file.
       await this.writeBackup(current);
       return {...imported,notificationHistory:current.notificationHistory};
     });

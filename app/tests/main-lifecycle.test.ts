@@ -1,10 +1,11 @@
 import { EventEmitter } from 'node:events';
 import { mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { afterEach, expect, it, vi } from 'vitest';
 import type { AppData } from '../src/shared/types';
 
-async function start(options: { damaged?: boolean; decline?: boolean; permissionDenied?: boolean } = {}) {
+async function start(options: { damaged?: boolean; decline?: boolean; permissionDenied?: boolean; deniedOnce?: boolean; secondReminderAt?: string } = {}) {
   const directory = await mkdtemp(resolve('../scratch/lifecycle-'));
   const file = join(directory, 'people.json');
   const backup = join(directory, 'backup.json');
@@ -13,7 +14,11 @@ async function start(options: { damaged?: boolean; decline?: boolean; permission
       id:'day', title:'生日', kind:'birthday', calendar:'solar', month:12, day:7,
       isLeapMonth:false, leapDayPolicy:'feb28', leapMonthPolicy:'regular',
       reminder:{enabled:true,channel:'system',daysBefore:7,time:'09:00'}
-    }]
+    }, ...(options.secondReminderAt ? [{
+      id:'day2', title:'纪念日', kind:'anniversary' as const, calendar:'solar' as const, month:12, day:7,
+      isLeapMonth:false, leapDayPolicy:'feb28' as const, leapMonthPolicy:'regular' as const,
+      reminder:{enabled:true,channel:'system' as const,daysBefore:7,time:options.secondReminderAt}
+    }] : [])]
   }]};
   await writeFile(backup, JSON.stringify(data));
   await writeFile(file, options.damaged ? 'damaged original' : JSON.stringify(data));
@@ -24,33 +29,38 @@ async function start(options: { damaged?: boolean; decline?: boolean; permission
   vi.stubGlobal('__dirname', directory);
   const app = Object.assign(new EventEmitter(), {
     setName:vi.fn(), setAppUserModelId:vi.fn(), requestSingleInstanceLock:()=>true,
-    getPath:()=>directory, whenReady:()=>Promise.resolve(), quit:vi.fn()
+    getPath:()=>directory, getVersion:()=>'test', whenReady:()=>Promise.resolve(), quit:vi.fn()
   });
   let attempts = 0;
   class MockNotification extends EventEmitter {
     static isSupported() { return true; }
     show() {
       attempts++;
+      if (options.deniedOnce) { if (attempts === 1) this.emit('failed', {}, 'not allowed'); else this.emit('show'); return; }
       if (attempts === 1 || options.permissionDenied) this.emit('failed', {}, options.permissionDenied ? 'not allowed' : 'temporary failure');
       else this.emit('show');
     }
   }
   const noop=()=>{};
+  const handlers = new Map<string, (event: unknown) => Promise<unknown>>();
+  let window: Window | undefined;
   class Window extends EventEmitter {
-    webContents=Object.assign(new EventEmitter(),{setWindowOpenHandler:noop});
-    loadFile=noop;
+    webContents=Object.assign(new EventEmitter(),{setWindowOpenHandler:noop, mainFrame:{url:''}});
+    constructor() { super(); window = this; }
+    loadFile=(path:string)=>{ this.webContents.mainFrame.url = pathToFileURL(path).href; };
   }
   class Tray extends EventEmitter {setToolTip=noop;setContextMenu=noop;}
   vi.resetModules();
   vi.doMock('electron',()=>({
-    app, BrowserWindow:Window, Tray, Notification:MockNotification, ipcMain:{handle:noop},
+    app, BrowserWindow:Window, Tray, Notification:MockNotification, ipcMain:{handle:(channel:string, handler:(event: unknown) => Promise<unknown>)=>handlers.set(channel, handler)},
     Menu:{buildFromTemplate:noop,setApplicationMenu:noop},
-    nativeImage:{createFromBitmap:()=>({setTemplateImage:noop})},
+    nativeImage:{createFromPath:()=>({})},
     dialog:{showMessageBox:async()=>({response:options.decline?0:1}),showOpenDialog:async()=>({filePaths:[backup]}),showErrorBox:noop}
   }));
   await import('../src/main/main');
   await vi.waitFor(()=>expect(check || app.quit.mock.calls.length).toBeTruthy());
-  return {file,directory,count:()=>attempts, tick:(seconds:number)=>{
+  const info = async () => await handlers.get('app:info')!({sender: window!.webContents, senderFrame: window!.webContents.mainFrame}) as {reminderError?: string};
+  return {file,directory,info,count:()=>attempts, tick:(seconds:number)=>{
     vi.setSystemTime(new Date(2026,10,30,9,0,seconds)); check?.();
   }};
 }
@@ -72,6 +82,15 @@ it('does not repeatedly prompt on a permission rejection',async()=>{
   run.tick(2);run.tick(17);run.tick(32);
   expect(run.count()).toBe(1);
   expect(JSON.parse(await readFile(run.file,'utf8')).notificationHistory).toEqual({});
+});
+it('clears the notification error once a later reminder is delivered on its first try',async()=>{
+  const run=await start({deniedOnce:true, secondReminderAt:'09:01'});
+  run.tick(2);
+  expect(run.count()).toBe(1);
+  expect((await run.info()).reminderError).toBeTruthy();
+  run.tick(65);
+  expect(run.count()).toBe(2);
+  await vi.waitFor(async()=>expect((await run.info()).reminderError).toBeUndefined());
 });
 it('recovers a damaged startup file and preserves the original bytes',async()=>{
   const run=await start({damaged:true});

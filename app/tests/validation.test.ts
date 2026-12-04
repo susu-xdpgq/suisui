@@ -20,8 +20,10 @@ describe('trusted data boundary', () => {
   });
 
   it('rejects impossible solar dates and an explicit non-leap birth year', () => {
-    expect(() => validatePeople(withEvent({ month: 4, day: 31 }))).toThrow('公历日期不存在');
-    expect(() => validatePeople(withEvent({ year: 2001 }))).toThrow('公历日期不存在');
+    expect(() => validatePeople(withEvent({ month: 4, day: 31 }))).toThrow('4月没有31日');
+    expect(() => validatePeople(withEvent({ month: 2, day: 30 }))).toThrow('2月没有30日');
+    expect(() => validatePeople(withEvent({ month: 2, day: 30 }))).not.toThrow('年份');
+    expect(() => validatePeople(withEvent({ year: 2001 }))).toThrow('2001年不是闰年，没有2月29日');
     expect(() => validatePeople(withEvent({ year: 2000 }))).not.toThrow();
     expect(() => validatePeople(withEvent({ month: 1, day: 1, isLeapMonth: true }))).toThrow('公历日期不能');
   });

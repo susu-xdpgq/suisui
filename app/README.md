@@ -1,4 +1,4 @@
-# 重要日子 · 桌面应用
+# 岁岁 · 桌面应用
 
 Mac / Windows 本地应用。亲友资料、公历和农历生日、纪念日、自由备注，以及系统通知 / 日历导出两种方式。
 
@@ -27,7 +27,7 @@ npm run pack:win
 
 `test:desktop` 使用 `scratch/desktop-tests/` 的隔离虚构资料，不访问已有亲友数据或外部日历。测试文件选择器被替换为隔离目录，但实际 IPC、磁盘保存、日历导出和重启都会运行。
 
-可通过 `IMPORTANT_DAYS_EXECUTABLE` 指向打包后的应用可执行文件，复用同一套桌面集成验证。最新结果见 [v0.1.0 验证报告](../docs/validation-v0.1.0.md)。
+可通过 `IMPORTANT_DAYS_EXECUTABLE` 指向打包后的应用可执行文件，复用同一套桌面集成验证。最新结果见 [进度](../docs/progress.md)，v0.1.0 的完整验证见 [验证报告](../docs/validation-v0.1.0.md)。
 
 安装包在 `release/`，默认不发布、不配置 CI。Windows 安装包能构建不代表已经在 Windows 上验收。系统通知和日历导入需要在目标系统分别验证。
 

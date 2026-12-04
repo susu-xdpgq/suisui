@@ -1,9 +1,9 @@
 {
   "name": "important-days",
-  "version": "0.1.1",
+  "version": "0.1.3",
   "private": true,
   "description": "A quiet place for the people and dates that matter.",
-  "author": "Important Days",
+  "author": "岁岁",
   "license": "UNLICENSED",
   "main": "dist/main/main.cjs",
   "scripts": {
@@ -36,7 +36,7 @@
   },
   "build": {
     "appId": "com.importantdays.desktop",
-    "productName": "重要日子",
+    "productName": "岁岁",
     "directories": {
       "output": "release",
       "buildResources": "resources"
@@ -54,11 +54,11 @@
       ],
       "identity": "-",
       "hardenedRuntime": false,
-      "artifactName": "ImportantDays-${version}-mac-${arch}.${ext}",
+      "artifactName": "Suisui-${version}-mac-${arch}.${ext}",
       "icon": "resources/icon.icns"
     },
     "dmg": {
-      "title": "重要日子",
+      "title": "岁岁",
       "window": {
         "width": 540,
         "height": 360
@@ -80,7 +80,7 @@
       "target": [
         "nsis"
       ],
-      "artifactName": "ImportantDays-${version}-windows-${arch}-setup.${ext}",
+      "artifactName": "Suisui-${version}-windows-${arch}-setup.${ext}",
       "signAndEditExecutable": false,
       "icon": "resources/icon.ico"
     },
@@ -89,13 +89,25 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "重要日子",
+      "shortcutName": "岁岁",
       "deleteAppDataOnUninstall": false
     },
     "extraResources": [
       {
         "from": "resources/icon.png",
         "to": "icon.png"
+      },
+      {
+        "from": "resources/trayTemplate.png",
+        "to": "trayTemplate.png"
+      },
+      {
+        "from": "resources/trayTemplate@2x.png",
+        "to": "trayTemplate@2x.png"
+      },
+      {
+        "from": "resources/tray.ico",
+        "to": "tray.ico"
       }
     ]
   },
