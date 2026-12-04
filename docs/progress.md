@@ -1,5 +1,14 @@
 # 进度
 
+## 2026-12-05 · 加 MIT 许可证，v0.1.3 安装包放到 GitHub Releases
+
+- 用户要求加 MIT 许可证并上传 DMG。根目录新增 `LICENSE`（正文取自 GitHub 的 MIT 模板，版权人写「苏苏」），`app/package.json` 和锁文件的 `license` 从 `UNLICENSED` 改为 `MIT`，GitHub 已识别为 MIT License。README 加了下载入口和许可证说明，spec、roadmap、handoff 里「未授权放安装包」的说法同步改掉。
+- 发布页：[v0.1.3](https://github.com/susu-xdpgq/suisui/releases/tag/v0.1.3)，标为预发布，标签指向提交 `e04da67`，只有 `Suisui-0.1.3-mac-arm64.dmg` 一个文件。说明写给普通用户：适用 Apple 芯片、macOS 13 以上（读自包里的 `LSMinimumSystemVersion`），安装步骤，第一次打开被系统拦时去「隐私与安全性」点「仍要打开」，后台运行和日历导入的限制，以及 SHA-256。
+- 核对：GitHub 记录的文件摘要、用 `gh release download` 下载回来的文件，都和本地 DMG 的 SHA-256 一致（`fe388cc9…33e2`）。未登录状态请求下载地址返回 200，长度 122,259,701 字节，和本地文件一样。
+- 未核对：
+  - 「仍要打开」这一步是按 Apple 官方的处理方式写的，没在一份带下载标记的副本上实测系统提示。
+  - 安装包是改许可证前打的，包内的 `package.json` 仍写 `UNLICENSED`。用户看不到这个字段，下次重新打包后就会变成 MIT。
+
 ## 2026-12-04 · 装到「应用程序」，源码推到公开 GitHub 仓库
 
 - v0.1.3 DMG 拷进 `/Applications/岁岁.app` 并从那里打开：进程路径、资料文件夹 `~/Library/Application Support/岁岁`、`codesign --verify --deep --strict` 都核对过。没有隔离属性，所以本机打开不弹「无法验证开发者」；`spctl` 判定 rejected（只有 ad-hoc 签名，没有公证），发到别的电脑会被拦。
