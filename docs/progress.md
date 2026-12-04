@@ -1,5 +1,11 @@
 # 进度
 
+## 2026-12-04 · 装到「应用程序」，源码推到公开 GitHub 仓库
+
+- v0.1.3 DMG 拷进 `/Applications/岁岁.app` 并从那里打开：进程路径、资料文件夹 `~/Library/Application Support/岁岁`、`codesign --verify --deep --strict` 都核对过。没有隔离属性，所以本机打开不弹「无法验证开发者」；`spctl` 判定 rejected（只有 ad-hoc 签名，没有公证），发到别的电脑会被拦。
+- 用户要求上传 GitHub 并选了公开。推送前检查了要上传的文件和全部历史：没有密钥和令牌格式的字符串，邮箱只有本机提交署名和依赖作者，最大文件 665 KB（AI 原图），`release/`、`node_modules/`、`scratch/` 都被忽略；`npm run typecheck` 通过，`npm test` 7 个文件 71 项通过。
+- 12-02 到 12-04 的改动合成一个提交 `7fdfe50`，连同本条文档更新推到 [susu-xdpgq/suisui](https://github.com/susu-xdpgq/suisui)。仓库没有许可证，别人能看不能用；没放安装包。
+
 ## 2026-12-04 · 改名「岁岁」、换像素纸杯蛋糕图标，v0.1.3 Apple Silicon 包
 
 - 用户定名「岁岁」，图标从 Codex 生成的像素风方案里选了纸杯蛋糕（第 9 个）。决策和保留旧名的标识见 [ADR-0003](decisions/0003-rename-suisui.md)。
