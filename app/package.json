@@ -81,7 +81,7 @@
         "nsis"
       ],
       "artifactName": "Suisui-${version}-windows-${arch}-setup.${ext}",
-      "signAndEditExecutable": false,
+      "signExecutable": false,
       "icon": "resources/icon.ico"
     },
     "nsis": {

@@ -2,13 +2,14 @@
 
 ## 当前版本
 
-应用名「岁岁」（原暂名「重要日子」），当前试用包是 v0.1.3 Apple Silicon，在 `app/release/v0.1.3/arm64/`，也放在 GitHub 的 [Releases](https://github.com/susu-xdpgq/suisui/releases)（标为预发布）。v0.1.1 的三平台产物还在 `app/release/v0.1.1/`。改动和验证见 [进度](progress.md)。
+应用名「岁岁」（原暂名「重要日子」），当前试用版是 v0.1.3，三个安装包在 `app/release/v0.1.3/` 的 `arm64/`、`intel/`、`windows/` 里，也都放在 GitHub 的 [Releases](https://github.com/susu-xdpgq/suisui/releases)（标为预发布）。v0.1.1 的三平台产物还在 `app/release/v0.1.1/`。改动和验证见 [进度](progress.md)。
 
 - 2026-12-02 的表单小修、12-04 的方向 A 界面改版和改名换图标，都已包含在 v0.1.3 里。这些改动已提交 Git，并推到公开仓库 [susu-xdpgq/suisui](https://github.com/susu-xdpgq/suisui)。
 - 界面规则见 [桌面界面约定](../design/ui/desktop.md)，图标素材和重新生成方法见 [app-icon](../design/assets/app-icon/README.md)，哪些内部标识保留旧名见 [ADR-0003](decisions/0003-rename-suisui.md)。
 - 2026-12-04 已从 v0.1.3 DMG 装到 `/Applications/岁岁.app`，资料在 `~/Library/Application Support/岁岁`。以后重新打包要重装一次，装之前先退出正在运行的岁岁。
-- 待验：Intel Mac 和 Windows 包按新名字重打和实机验证；菜单栏托盘图标的目视确认，本机菜单栏太满看不到。
-- 已知缺口：`win.signAndEditExecutable: false` 会让打包器跳过往 Windows 的 exe 里写图标，装好后的应用和快捷方式会显示默认图标。重打 Windows 包时要一起解决：Codex 建议改成 `signExecutable: false`，但在 Mac 上交叉构建能不能写入 exe 资源要实测。
+- 待验：Intel Mac 和 Windows 实机验证（Intel 包只在 Apple 芯片 Mac 上用 Rosetta 跑过桌面测试，Windows 包没运行过，安装、托盘、通知和开始菜单都没看过）；菜单栏托盘图标的目视确认，本机菜单栏太满看不到。
+- Windows exe 图标：`win` 配置已从 `signAndEditExecutable: false` 改成 `signExecutable: false`，只跳过签名、照常写资源。electron-builder 26 用纯 JS 的 resedit 改 exe，Mac 上不需要 wine。读 PE 资源核对过：`岁岁.exe` 里有 9 档图标和「岁岁 0.1.3」版本信息，但没在 Windows 上看过实际显示。
+- Windows 已知问题：安装文件夹叫 `important-days`，因为中文产品名不符合打包器的命名规则。用户自选的目录路径里如果已经含 `important-days`，卸载时会连同那个目录里原有的文件一起删。是否改成不让选目录，等 Windows 实测时一起定，见 [进度](progress.md) 2026-12-05。
 - 2026-12-04 经用户同意移到废纸篓：旧资料文件夹 `~/Library/Application Support/重要日子`（只有缓存）、从没用过的 `release/v0.1.2/`。`release/v0.1.1/` 留作历史产物。
 
 ## v0.1.0 历史记录
@@ -47,4 +48,4 @@
 - 没有访问用户日历；未来日历实测需获授权后仅添加虚构测试日程，清理/删除也须遵守授权边界。
 - `scratch/test-data/` 与 `scratch/desktop-tests/` 的测试资料保留供复查，不提交、不擅自删除。隔离测试模式不发送真实通知。
 
-最近更新：2026-12-05（MIT 许可证，v0.1.3 放到 GitHub Releases）。
+最近更新：2026-12-05（MIT 许可证，v0.1.3 三个安装包放到 GitHub Releases）。

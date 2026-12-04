@@ -1,5 +1,21 @@
 # 进度
 
+## 2026-12-05 · 打 Intel Mac 和 Windows 包，上传到 v0.1.3
+
+- 用户要求把 Intel 和 Windows 版也打包上传。产物在 `app/release/v0.1.3/intel/` 和 `app/release/v0.1.3/windows/`，用的源码就是本条记录所在的提交；`v0.1.3` 标签仍指向 `e04da67`，那里的 Windows 配置还是旧的，从标签重打 Windows 包会缺 exe 图标。
+- Windows 配置：`win.signAndEditExecutable: false` 改成 `signExecutable: false`。electron-builder 26 用纯 JS 的 resedit 写 exe 资源，Mac 上不需要 wine；签名照旧跳过，打包日志确认主程序、安装器、卸载器都跳过了签名。
+- 验证：
+  - `npm run typecheck` 通过；`npm test` 7 个文件 71 项通过。
+  - Intel：应用只有 x86_64，包名「岁岁」、appId 未变、0.1.3、最低 macOS 13，`codesign --verify --deep --strict` 通过，图标与 `resources/icon.icns` 一致。用 `IMPORTANT_DAYS_EXECUTABLE` 指向 Intel 应用，在 Apple 芯片 Mac 上经 Rosetta 跑 `npm run test:desktop` 通过（`scratch/desktop-tests/run-fYbMHn`）。
+  - Windows：读 PE 资源，`岁岁.exe` 是 x64，内嵌 16–256 共 9 档图标，和 `icon.ico` 一致，产品名「岁岁」，版本 0.1.3；安装器也带同一组图标。`win-unpacked/resources` 里有 `tray.ico`。
+  - 三个文件的 SHA-256 写在发布说明里，上传后 GitHub 记录的摘要和本地一致。
+- 发布页标题改成「岁岁 v0.1.3 · 预览版」，说明改成三平台：先教用户分清下载哪个，再分 Mac / Windows 写安装步骤，写明 Intel 只在转译下测过、Windows 没在 Windows 上运行过。顺带改正了上一版说明里的错误：托盘菜单里的退出项叫「退出（停止系统通知）」，不是「退出岁岁」（「退出岁岁」只在 Mac 顶部菜单栏的「岁岁」菜单里）。
+- Codex 只读审查：同意改配置，指出的问题都不挡发布，记为待办：
+  - Windows 安装目录：中文产品名不符合打包器的命名规则，安装文件夹叫 `important-days`。用户自选的目录路径里如果已经含 `important-days`，安装器会直接装进去，卸载时连同里面原有的文件一起删。正常选目录会自动加一层 `important-days` 子文件夹，不受影响。
+  - Windows 上通知被系统关掉或横幅被抑制时，岁岁仍会把这次提醒记成已发出。
+  - Windows 7 / 8 能走完安装流程，但 Electron 45 只支持 Windows 10 及以上，说明里已写明。
+- 未做：Windows 的安装、启动、托盘、通知、开始菜单和卸载都没在 Windows 上试；Intel 包没在真正的 Intel Mac 上试。
+
 ## 2026-12-05 · 加 MIT 许可证，v0.1.3 安装包放到 GitHub Releases
 
 - 用户要求加 MIT 许可证并上传 DMG。根目录新增 `LICENSE`（正文取自 GitHub 的 MIT 模板，版权人写「苏苏」），`app/package.json` 和锁文件的 `license` 从 `UNLICENSED` 改为 `MIT`，GitHub 已识别为 MIT License。README 加了下载入口和许可证说明，spec、roadmap、handoff 里「未授权放安装包」的说法同步改掉。
