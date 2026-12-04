@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>应用图标稿 v2 · 岁岁</title>
+<style>
+  :root{--bg:#F7F6F2;--ink:#1D2621;--ink-2:#4E5A53;--ink-3:#666F6A;--line:#E6E4DE;
+    --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:#E8E7E3;color:var(--ink);-webkit-font-smoothing:antialiased;padding:40px 24px 80px}
+  .doc{max-width:1180px;margin:0 auto}
+  h1{font-size:24px;font-weight:600}
+  .intro{font-size:14px;line-height:1.7;color:var(--ink-2);margin:10px 0 24px;max-width:880px}
+  .concept{background:var(--bg);border:1px solid #DDDBD5;border-radius:14px;padding:28px;margin-bottom:28px}
+  .concept-head{display:flex;align-items:baseline;gap:12px;margin-bottom:4px}
+  .concept-head h2{font-size:20px;font-weight:600}
+  .concept-head span{font-size:13px;color:var(--ink-3)}
+  .why{font-size:14px;line-height:1.7;color:var(--ink-2);max-width:860px;margin-bottom:22px}
+  .grid{display:grid;grid-template-columns:300px 1fr;gap:28px;align-items:start}
+  .hero{background:#fff;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;height:300px}
+  .label{font-size:12px;color:var(--ink-3);margin:0 0 8px}
+  .block+.block{margin-top:20px}
+  .desk{border-radius:12px;height:170px;position:relative;overflow:hidden;background:linear-gradient(135deg,#C9D6E3,#E9D9C8 55%,#D7C7D9)}
+  .desk.dark{background:linear-gradient(135deg,#1F2A3A,#3A2F3F 60%,#2B3A35)}
+  .dock{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:10px;padding:8px 10px;border-radius:22px;background:rgba(255,255,255,.38);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+  .dark .dock{background:rgba(40,40,40,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+  .dock .ph{width:58px;height:58px;border-radius:14px;margin:7px;opacity:.85}
+  .dock .ours{position:relative}
+  .dock .ours svg{display:block}
+  .tip{position:absolute;bottom:84px;left:50%;transform:translateX(-50%);font-size:13px;padding:3px 10px;border-radius:6px;background:rgba(240,240,240,.92);color:#222;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+  .dark .tip{background:rgba(50,50,50,.92);color:#eee}
+  .ladder{display:flex;align-items:flex-end;gap:22px;padding:18px 20px;border-radius:12px;background:#fff;border:1px solid var(--line)}
+  .ladder.dark{background:#1E1F1E;border-color:#1E1F1E}
+  .ladder figure{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .ladder figcaption{font-size:12px;color:var(--ink-3)}
+  .ladder.dark figcaption{color:#9AA19C}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .bar{height:28px;border-radius:8px;display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:0 14px;font-size:13px}
+  .bar.light{background:#F2F2F2;color:#111;box-shadow:inset 0 -1px 0 rgba(0,0,0,.08)}
+  .bar.dark{background:#252525;color:#F2F2F2}
+  .bar .dim{width:16px;height:12px;border-radius:3px;background:currentColor;opacity:.28}
+  .bar .ours{display:grid;place-items:center}
+  .zoom{display:flex;gap:12px;margin-top:10px}
+  .zoom div{width:84px;height:84px;border-radius:10px;display:grid;place-items:center}
+  .zoom .zl{background:#F2F2F2;color:#111}.zoom .zd{background:#252525;color:#F2F2F2}
+  .win{height:44px;border-radius:8px;background:#202020;display:flex;align-items:center;justify-content:space-between;padding:0 14px;color:#eee;font-size:12px}
+  .win .left{display:flex;gap:10px;align-items:center}
+  .win .slot{width:32px;height:32px;border-radius:6px;display:grid;place-items:center}
+  .win .slot.on{background:rgba(255,255,255,.08)}
+  .win .tray{display:flex;gap:12px;align-items:center}
+  /* line-up */
+  .lineup{background:var(--bg);border:1px solid #DDDBD5;border-radius:14px;padding:24px 28px;margin-bottom:28px}
+  .lineup h2{font-size:16px;font-weight:600;margin-bottom:14px}
+  .lineup .desk{height:150px}
+  .lineup .names{display:flex;justify-content:center;gap:0;margin-top:8px}
+  .lineup .names span{width:96px;text-align:center;font-size:13px;color:var(--ink-2)}
+  .small-row{display:flex;gap:28px;align-items:center;margin-top:16px;flex-wrap:wrap}
+  .small-row .set{display:flex;gap:14px;align-items:center;padding:12px 16px;border-radius:10px;background:#fff;border:1px solid var(--line)}
+  .small-row .set.dark{background:#1E1F1E;border-color:#1E1F1E}
+  .small-row small{font-size:12px;color:var(--ink-3);margin-right:4px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <clipPath id="body"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
+    <!-- D wood -->
+    <linearGradient id="dBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A6C55"/><stop offset="1" stop-color="#244A3A"/></linearGradient>
+    <radialGradient id="dWood" cx=".46" cy=".44" r=".62"><stop offset="0" stop-color="#F6E7CB"/><stop offset=".7" stop-color="#EBD1A6"/><stop offset="1" stop-color="#DDBB88"/></radialGradient>
+    <!-- E candle -->
+    <linearGradient id="eBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E4A47"/><stop offset="1" stop-color="#1B2E2C"/></linearGradient>
+    <radialGradient id="eGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFB46A" stop-opacity=".55"/><stop offset="1" stop-color="#FFB46A" stop-opacity="0"/></radialGradient>
+    <linearGradient id="eWax" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E8DCC6"/><stop offset=".35" stop-color="#FFF9EE"/><stop offset="1" stop-color="#DCCDB3"/></linearGradient>
+    <radialGradient id="eFlame" cx=".5" cy=".78" r=".75"><stop offset="0" stop-color="#FFF6D8"/><stop offset=".45" stop-color="#FFC56E"/><stop offset="1" stop-color="#EF7A3A"/></radialGradient>
+    <!-- F seal -->
+    <linearGradient id="fPaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF6EC"/><stop offset="1" stop-color="#EFE6D6"/></linearGradient>
+    <linearGradient id="fSeal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D0573B"/><stop offset="1" stop-color="#A9392A"/></linearGradient>
+    <!-- G calendar -->
+    <linearGradient id="gPaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF8"/><stop offset="1" stop-color="#F1EBDF"/></linearGradient>
+    <linearGradient id="gHead" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A6C55"/><stop offset="1" stop-color="#2B5543"/></linearGradient>
+  </defs>
+
+  <symbol id="appD" viewBox="0 0 1024 1024">
+    <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#dBg)"/>
+    <path d="M860.5 512.0C863.1 531.4 863.9 551.9 861.7 571.4C859.5 591.0 854.5 611.1 847.4 629.5C840.2 647.9 830.0 665.7 818.9 681.9C807.8 698.2 794.4 713.1 780.7 726.9C767.0 740.7 752.1 753.3 736.8 764.9C721.5 776.5 705.5 787.2 688.9 796.5C672.2 805.8 654.9 814.3 637.0 820.8C619.1 827.3 600.4 832.4 581.6 835.4C562.9 838.3 543.5 839.2 524.6 838.4C505.7 837.6 486.8 834.6 468.4 830.6C450.1 826.6 432.1 820.8 414.5 814.5C396.9 808.1 379.7 800.7 362.8 792.3C345.9 783.9 329.0 774.7 313.2 763.9C297.4 753.1 281.6 741.2 267.9 727.4C254.2 713.7 241.2 698.1 231.1 681.4C221.0 664.8 212.8 646.2 207.2 627.5C201.6 608.9 198.7 589.0 197.3 569.7C196.0 550.5 197.2 530.9 199.0 512.0C200.8 493.1 204.2 474.5 208.0 456.2C211.8 437.8 216.2 419.7 221.8 401.8C227.4 383.8 233.4 365.8 241.4 348.5C249.3 331.2 258.4 313.7 269.6 298.0C280.7 282.3 293.8 267.1 308.2 254.1C322.7 241.2 339.2 229.7 356.2 220.2C373.1 210.8 391.7 203.4 410.1 197.4C428.6 191.4 447.8 187.3 466.8 184.4C485.9 181.5 505.4 179.9 524.6 179.9C543.9 179.9 563.4 181.1 582.4 184.4C601.3 187.7 620.5 192.6 638.3 199.6C656.1 206.7 673.6 216.0 689.3 226.7C705.1 237.4 719.6 250.4 732.8 263.9C746.0 277.4 757.5 292.5 768.3 307.5C779.2 322.5 788.7 338.2 798.0 354.1C807.3 370.0 816.1 386.1 824.2 403.0C832.2 419.8 840.3 437.1 846.3 455.3C852.4 473.4 857.9 492.6 860.5 512.0Z" fill="url(#dWood)" stroke="#7B4F2C" stroke-width="30"/>
+    <g fill="none" stroke="#B5864F" stroke-opacity=".6" stroke-width="9">
+      <path d="M795.2 512.0C795.2 528.0 792.7 544.5 789.0 560.0C785.3 575.5 779.5 590.8 773.0 605.2C766.6 619.7 758.7 633.6 750.3 646.8C741.8 659.9 732.5 672.6 722.3 684.4C712.1 696.2 701.1 707.5 689.2 717.4C677.2 727.2 664.2 736.3 650.6 743.6C637.0 751.0 622.3 756.9 607.6 761.4C592.9 765.8 577.6 768.6 562.4 770.4C547.3 772.3 532.0 772.6 516.9 772.5C501.7 772.4 486.6 771.4 471.4 769.6C456.3 767.8 441.0 765.5 426.0 761.7C410.9 758.0 395.5 753.4 381.2 746.9C366.9 740.4 352.5 732.4 340.0 722.7C327.5 713.1 315.8 701.3 306.2 688.8C296.5 676.3 288.6 661.9 282.1 647.6C275.6 633.2 271.0 617.9 267.2 602.9C263.3 587.9 261.0 572.6 258.9 557.5C256.9 542.3 255.6 527.2 255.1 512.0C254.6 496.8 254.5 481.3 256.0 466.0C257.4 450.6 259.6 434.9 263.8 419.9C268.0 404.9 273.8 389.8 281.1 375.9C288.5 362.0 297.8 348.7 308.0 336.7C318.2 324.8 330.1 313.9 342.4 304.1C354.7 294.3 368.1 285.7 381.8 278.1C395.5 270.4 409.8 263.6 424.5 258.1C439.1 252.6 454.4 247.8 469.8 244.9C485.2 242.0 501.2 240.3 516.9 240.6C532.5 240.9 548.5 243.1 563.6 246.9C578.7 250.8 593.5 256.8 607.3 263.6C621.1 270.4 634.0 279.0 646.4 287.7C658.7 296.4 670.1 306.1 681.4 315.9C692.7 325.7 703.6 335.7 714.1 346.5C724.7 357.2 735.3 368.2 744.9 380.4C754.4 392.5 763.9 405.5 771.3 419.4C778.7 433.3 785.2 448.6 789.2 464.0C793.2 479.4 795.2 496.0 795.2 512.0Z"/><path d="M686.4 512.0C686.7 521.8 685.6 531.9 683.5 541.5C681.4 551.1 677.9 560.6 673.9 569.4C669.9 578.3 664.8 586.8 659.5 594.8C654.1 602.8 648.2 610.4 641.8 617.5C635.5 624.6 628.7 631.5 621.4 637.5C614.1 643.6 606.2 649.2 598.0 653.8C589.7 658.5 580.8 662.4 571.8 665.2C562.9 668.1 553.4 669.9 544.1 671.0C534.8 672.1 525.4 672.2 516.1 671.9C506.8 671.6 497.6 670.6 488.4 669.2C479.2 667.8 470.0 666.1 460.9 663.6C451.8 661.2 442.6 658.4 433.8 654.5C425.1 650.6 416.2 646.0 408.4 640.3C400.6 634.6 393.1 627.8 386.9 620.4C380.7 612.9 375.4 604.3 371.3 595.6C367.1 586.9 364.2 577.4 361.9 568.1C359.6 558.8 358.4 549.3 357.5 540.0C356.6 530.6 356.2 521.3 356.2 512.0C356.2 502.7 356.5 493.4 357.5 484.0C358.5 474.7 359.9 465.2 362.4 456.0C364.8 446.9 368.0 437.6 372.3 429.0C376.6 420.4 382.0 412.0 388.1 404.6C394.2 397.2 401.4 390.4 409.0 384.3C416.5 378.3 424.8 373.1 433.2 368.5C441.7 363.9 450.6 360.0 459.6 356.8C468.6 353.5 477.9 350.8 487.3 349.0C496.8 347.2 506.5 346.0 516.1 346.0C525.7 346.1 535.5 347.0 544.8 349.1C554.1 351.2 563.3 354.6 571.9 358.7C580.4 362.8 588.5 368.1 596.0 373.5C603.6 379.0 610.4 385.3 617.2 391.5C623.9 397.8 630.1 404.4 636.2 411.2C642.4 418.0 648.5 424.9 654.1 432.3C659.7 439.8 665.3 447.6 669.9 456.0C674.5 464.4 678.8 473.5 681.5 482.8C684.2 492.2 686.0 502.2 686.4 512.0Z"/><path d="M626.9 512.0C626.8 518.9 626.1 526.0 624.6 532.7C623.2 539.4 620.8 546.1 618.0 552.3C615.2 558.5 611.5 564.4 607.6 569.9C603.7 575.4 599.3 580.5 594.7 585.4C590.2 590.3 585.5 594.8 580.5 599.3C575.5 603.7 570.5 608.0 565.0 611.9C559.5 615.9 553.8 619.8 547.6 622.9C541.5 626.0 534.9 628.8 528.2 630.6C521.5 632.3 514.3 633.3 507.3 633.3C500.3 633.3 493.1 632.2 486.4 630.5C479.6 628.9 473.0 626.1 466.8 623.2C460.6 620.2 454.7 616.6 449.0 612.9C443.4 609.1 438.0 605.0 432.8 600.7C427.7 596.4 422.6 591.8 418.0 586.9C413.4 581.9 409.0 576.6 405.3 570.9C401.5 565.2 398.2 559.0 395.6 552.6C393.1 546.3 391.3 539.4 390.1 532.7C389.0 525.9 388.6 518.9 388.7 512.0C388.8 505.1 389.6 498.2 390.7 491.5C391.9 484.7 393.5 477.9 395.6 471.3C397.7 464.8 400.2 458.2 403.4 452.0C406.6 445.9 410.4 439.7 414.8 434.4C419.2 429.0 424.4 424.0 430.0 419.9C435.5 415.7 441.8 412.3 448.2 409.6C454.5 406.9 461.2 405.0 467.8 403.6C474.4 402.1 481.1 401.3 487.6 400.6C494.2 399.9 500.7 399.6 507.3 399.4C513.9 399.3 520.4 399.2 527.1 399.6C533.8 400.1 540.6 400.6 547.3 402.1C554.0 403.5 560.8 405.5 567.1 408.3C573.5 411.1 579.7 414.8 585.2 419.1C590.7 423.4 595.8 428.6 600.2 434.0C604.6 439.5 608.4 445.6 611.7 451.7C614.9 457.9 617.6 464.5 619.8 471.0C622.1 477.6 623.8 484.4 625.0 491.2C626.2 498.1 626.9 505.1 626.9 512.0Z"/><path d="M587.5 512.0C587.3 516.4 586.5 520.8 585.5 525.0C584.5 529.3 583.2 533.4 581.6 537.5C580.0 541.5 578.2 545.5 576.0 549.2C573.8 552.9 571.3 556.5 568.5 559.7C565.7 562.9 562.5 566.0 559.1 568.5C555.7 571.1 551.9 573.3 548.1 575.2C544.3 577.0 540.3 578.4 536.3 579.7C532.3 580.9 528.2 581.9 524.1 582.6C520.0 583.4 515.8 584.1 511.6 584.4C507.4 584.8 503.1 585.0 498.8 584.7C494.5 584.5 490.0 584.0 485.8 582.8C481.6 581.7 477.4 580.1 473.6 577.9C469.8 575.8 466.1 573.0 463.0 570.0C459.8 567.0 457.1 563.4 454.6 559.8C452.2 556.2 450.2 552.3 448.4 548.5C446.6 544.6 445.1 540.7 443.7 536.7C442.3 532.7 441.1 528.7 440.1 524.6C439.2 520.5 438.3 516.3 438.0 512.0C437.7 507.7 437.6 503.3 438.1 499.0C438.6 494.8 439.6 490.4 441.1 486.3C442.5 482.2 444.5 478.2 446.7 474.5C448.9 470.8 451.6 467.3 454.5 464.0C457.3 460.8 460.4 457.7 463.7 454.9C467.0 452.1 470.5 449.4 474.2 447.2C477.9 444.9 481.8 442.9 485.9 441.3C490.0 439.8 494.3 438.7 498.6 438.1C502.9 437.5 507.3 437.5 511.6 437.9C515.9 438.3 520.2 439.4 524.2 440.6C528.3 441.8 532.1 443.5 535.9 445.2C539.7 446.9 543.3 448.8 546.9 450.8C550.5 452.9 554.1 454.9 557.6 457.3C561.0 459.6 564.6 462.0 567.8 464.9C571.0 467.7 574.2 470.9 576.8 474.4C579.4 477.9 581.8 481.8 583.5 485.8C585.2 489.9 586.4 494.3 587.1 498.7C587.7 503.1 587.8 507.6 587.5 512.0Z"/><path d="M547.2 512.0C547.1 514.1 547.0 516.2 546.6 518.3C546.2 520.4 545.6 522.5 544.9 524.4C544.1 526.4 543.1 528.3 541.9 530.0C540.8 531.7 539.4 533.3 537.9 534.8C536.5 536.2 534.8 537.5 533.2 538.8C531.6 540.0 529.9 541.1 528.2 542.1C526.4 543.2 524.7 544.2 522.8 545.0C520.9 545.9 519.0 546.8 517.0 547.4C515.0 548.0 512.9 548.5 510.8 548.7C508.7 548.9 506.4 548.8 504.3 548.5C502.2 548.1 500.1 547.4 498.2 546.6C496.2 545.7 494.4 544.6 492.7 543.3C491.0 542.1 489.4 540.7 487.9 539.2C486.4 537.8 485.1 536.3 483.7 534.7C482.4 533.1 481.2 531.5 480.1 529.7C479.0 528.0 477.9 526.2 477.1 524.3C476.2 522.4 475.5 520.3 475.1 518.3C474.6 516.3 474.4 514.1 474.4 512.0C474.4 509.9 474.6 507.8 475.0 505.7C475.4 503.6 476.1 501.6 476.8 499.6C477.5 497.7 478.4 495.7 479.4 493.9C480.4 492.0 481.5 490.2 482.8 488.5C484.1 486.9 485.5 485.2 487.1 483.9C488.8 482.5 490.6 481.2 492.4 480.3C494.3 479.3 496.4 478.6 498.4 478.1C500.4 477.6 502.6 477.3 504.6 477.2C506.7 477.1 508.8 477.3 510.8 477.4C512.8 477.6 514.7 477.9 516.7 478.2C518.7 478.5 520.7 478.9 522.6 479.4C524.6 479.8 526.6 480.4 528.6 481.2C530.5 481.9 532.5 482.9 534.2 484.0C536.0 485.2 537.7 486.6 539.2 488.2C540.6 489.7 541.9 491.6 542.9 493.4C544.0 495.3 544.8 497.4 545.4 499.4C546.0 501.4 546.5 503.6 546.7 505.7C547.0 507.8 547.2 509.9 547.2 512.0Z"/>
+      <path d="M512 512 L606 360" stroke-width="6" stroke-linecap="round"/>
+    </g>
+    <path d="M722.9 512.0C722.5 524.6 721.2 537.2 718.9 549.5C716.5 561.8 713.4 574.1 709.0 585.8C704.6 597.5 699.1 609.0 692.5 619.5C685.9 630.0 677.9 639.9 669.3 648.8C660.7 657.6 651.0 665.5 641.1 672.6C631.2 679.7 620.6 685.8 609.9 691.5C599.3 697.2 588.4 702.2 577.2 706.9C566.0 711.5 554.7 715.9 542.8 719.3C531.0 722.6 518.7 725.8 506.3 727.2C493.9 728.6 480.8 729.1 468.3 727.7C455.7 726.3 442.8 723.3 431.0 718.8C419.2 714.2 407.8 707.7 397.4 700.5C387.1 693.4 377.7 684.6 369.0 675.7C360.2 666.8 352.5 657.0 345.2 647.2C337.8 637.4 331.1 627.2 324.9 616.7C318.7 606.2 312.7 595.5 307.8 584.2C302.9 573.0 298.5 561.2 295.5 549.2C292.6 537.1 290.6 524.5 290.2 512.0C289.8 499.5 290.8 486.7 293.1 474.4C295.3 462.1 299.1 449.9 303.6 438.2C308.0 426.5 313.7 415.2 319.9 404.4C326.2 393.6 333.2 383.1 340.9 373.3C348.7 363.4 357.2 353.9 366.6 345.5C376.0 337.1 386.3 329.2 397.2 323.0C408.1 316.8 420.1 311.7 432.1 308.2C444.1 304.7 456.9 302.9 469.3 302.2C481.7 301.5 494.2 302.5 506.3 303.9C518.4 305.3 530.2 307.9 541.8 310.5C553.5 313.2 564.8 316.3 576.2 319.8C587.7 323.4 599.1 327.0 610.3 331.8C621.6 336.5 633.1 341.7 643.7 348.3C654.2 354.9 664.8 362.6 673.8 371.4C682.8 380.3 691.1 390.6 697.7 401.5C704.3 412.3 709.6 424.5 713.5 436.6C717.5 448.7 719.9 461.5 721.4 474.1C723.0 486.6 723.3 499.4 722.9 512.0Z" fill="none" stroke="#C4512A" stroke-width="18"/>
+    <circle cx="514" cy="512" r="9" fill="#8E623A"/>
+    <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#gloss)"/>
+  </symbol>
+
+  <symbol id="appE" viewBox="0 0 1024 1024">
+    <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#eBg)"/>
+    <circle cx="512" cy="400" r="300" fill="url(#eGlow)"/>
+    <ellipse cx="512" cy="812" rx="120" ry="20" fill="#000" opacity=".22"/>
+    <rect x="456" y="500" width="112" height="310" rx="22" fill="url(#eWax)"/>
+    <ellipse cx="512" cy="503" rx="56" ry="14" fill="#FFFBF3"/>
+    <path d="M512 504 L512 464" stroke="#3A2A20" stroke-width="10" stroke-linecap="round"/>
+    <path d="M512 252C566 326 592 384 578 428C566 466 540 482 512 482C484 482 458 466 446 428C432 384 458 326 512 252Z" fill="url(#eFlame)"/>
+    <path d="M512 370C532 400 540 422 534 440C528 456 520 462 512 462C504 462 496 456 490 440C484 422 492 400 512 370Z" fill="#FFF8E6" opacity=".9"/>
+    <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#gloss)"/>
+  </symbol>
+
+  <symbol id="appF" viewBox="0 0 1024 1024">
+    <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#fPaper)"/>
+    <g transform="rotate(-4 512 512)">
+      <rect x="236" y="236" width="552" height="552" rx="64" fill="url(#fSeal)"/>
+      <rect x="268" y="268" width="488" height="488" rx="40" fill="none" stroke="#FBF1E4" stroke-width="12" opacity=".9"/>
+      <g transform="translate(512 512) scale(.62) translate(-512 -537)" fill="none" stroke="#FBF1E4" stroke-width="64" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M512 236V452"/><path d="M382 318V452H642V318"/><path d="M508 498L404 628"/><path d="M466 566H640C600 680 500 780 352 832"/><path d="M474 650L548 704"/>
+      </g>
+    </g>
+    <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#gloss)"/>
+  </symbol>
+
+  <symbol id="appG" viewBox="0 0 1024 1024">
+    <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#gPaper)"/>
+    <g clip-path="url(#body)"><rect x="100" y="100" width="824" height="200" fill="url(#gHead)"/></g>
+    <rect x="322" y="236" width="36" height="104" rx="18" fill="#E6DECF" stroke="#2B5543" stroke-width="8"/>
+    <rect x="666" y="236" width="36" height="104" rx="18" fill="#E6DECF" stroke="#2B5543" stroke-width="8"/>
+    <g fill="#CFC6B6"><rect x="262" y="436" width="76" height="28" rx="14"/><rect x="474" y="436" width="76" height="28" rx="14"/><rect x="686" y="436" width="76" height="28" rx="14"/><rect x="262" y="586" width="76" height="28" rx="14"/><rect x="686" y="586" width="76" height="28" rx="14"/><rect x="262" y="736" width="76" height="28" rx="14"/><rect x="474" y="736" width="76" height="28" rx="14"/><rect x="686" y="736" width="76" height="28" rx="14"/></g>
+    <rect x="474" y="586" width="76" height="28" rx="14" fill="#2B4A3D"/>
+    <path d="M587.7 543.2C594.1 547.3 616.7 557.8 626.1 567.4C635.4 577.0 642.7 589.3 643.8 600.8C644.9 612.4 641.2 626.0 632.9 636.6C624.5 647.2 609.7 657.8 593.7 664.4C577.8 671.0 556.4 675.2 537.4 676.2C518.4 677.1 497.1 674.4 479.6 670.0C462.1 665.5 445.4 657.9 432.3 649.6C419.2 641.3 408.3 630.9 401.1 620.2C393.8 609.6 389.1 597.3 388.9 585.6C388.8 574.0 392.1 560.9 399.9 550.1C407.8 539.3 420.8 528.1 436.1 520.8C451.4 513.6 472.4 507.9 491.7 506.5C511.1 505.0 534.0 507.3 552.3 512.2C570.5 517.1 588.5 526.3 601.1 536.0C613.8 545.8 623.0 558.6 628.2 570.6C633.3 582.7 631.4 601.9 632.0 608.2" fill="none" stroke="#D0532B" stroke-width="22" stroke-linecap="round"/>
+    <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#gloss)"/>
+  </symbol>
+
+  <symbol id="glyphD" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9" stroke-width="1.7"/><circle cx="12" cy="12" r="5.6" stroke-width="2.6"/><circle cx="12" cy="12" r="2.2" stroke-width="1.4"/></g></symbol>
+  <symbol id="glyphE" viewBox="0 0 24 24"><rect x="10" y="11.5" width="4" height="10" rx="1" fill="currentColor"/><path d="M12 2.2C14.4 5.2 15 7 14.4 8.4C13.9 9.6 13 10 12 10C11 10 10.1 9.6 9.6 8.4C9 7 9.6 5.2 12 2.2Z" fill="currentColor"/></symbol>
+  <symbol id="glyphF" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="3.5" fill="currentColor"/><g transform="translate(12 12.2) scale(.0235) translate(-512 -537)" fill="none" stroke="var(--cut,#fff)" stroke-width="78" stroke-linecap="round" stroke-linejoin="round"><path d="M512 236V452"/><path d="M382 318V452H642V318"/><path d="M508 498L404 628"/><path d="M466 566H640C600 680 500 780 352 832"/><path d="M474 650L548 704"/></g></symbol>
+  <symbol id="glyphG" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3" stroke-width="1.7"/><path d="M3 8.8h18" stroke-width="1.7"/><path d="M6.2 13h2.6M6.2 17h2.6" stroke-width="1.6"/><ellipse cx="15" cy="15" rx="4.2" ry="3.2" stroke-width="1.5"/><path d="M13.8 15h2.4" stroke-width="1.6"/></g></symbol>
+</svg>
+
+<div class="doc">
+  <h1>应用图标稿 v2 · 岁岁</h1>
+  <p class="intro">上一轮三个都是「圆环 + 点」的几何变体，偏冷，小尺寸时还像「刷新」按钮。这一轮换成四个更有画面的东西：树的年轮、一支蜡烛、一方「岁」字印章、日历上用笔圈出的一天。先看最上面四个并排放在 Dock 里的样子，再往下看每个的细节。都是草稿，选定方向后再精修线条和配色。</p>
+
+  <section class="lineup">
+    <h2>四个放在一起</h2>
+    <div class="pair">
+      <div class="desk"><div class="dock" data-lineup></div></div>
+      <div class="desk dark"><div class="dock" data-lineup></div></div>
+    </div>
+    <div class="small-row">
+      <div class="set"><small>32px</small><span data-small="32"></span></div>
+      <div class="set dark"><small>32px</small><span data-small="32"></span></div>
+      <div class="set"><small>16px</small><span data-small="16"></span></div>
+      <div class="set"><small>菜单栏</small><span data-glyphs style="color:#111"></span></div>
+      <div class="set dark"><small>菜单栏</small><span data-glyphs style="color:#f2f2f2;--cut:#1E1F1E"></span></div>
+    </div>
+  </section>
+
+  <section class="concept" id="D">
+    <div class="concept-head"><h2>D · 树的年轮</h2><span>一圈就是一年</span></div>
+    <p class="why">树每长一岁多一圈，正好是「岁岁」。木头的暖色让图标有温度，其中一圈用朱红标出来，是「这个人的那一天」。缺点：缩到菜单栏只剩同心圆，容易看成靶子。</p>
+    <div class="grid" data-icon="appD" data-glyph="glyphD"></div>
+  </section>
+
+  <section class="concept" id="E">
+    <div class="concept-head"><h2>E · 一支蜡烛</h2><span>最直接</span></div>
+    <p class="why">一支点着的蜡烛，谁都看得懂是「过生日、纪念某一天」，小尺寸也最清楚（一竖加一团火）。缺点：偏生日，纪念日的意思弱一些；生日类应用常用蛋糕和蜡烛，辨识度一般。</p>
+    <div class="grid" data-icon="appE" data-glyph="glyphE"></div>
+  </section>
+
+  <section class="concept" id="F">
+    <div class="concept-head"><h2>F · 「岁」字印章</h2><span>用名字本身</span></div>
+    <p class="why">米色纸上盖一方朱红印章，印文是「岁」。字是我用线条搭的，不依赖任何字体。中文用户一眼认得出，和名字绑得最紧，也最不像别的提醒应用。缺点：16px 下笔画会糊成一个红方块，菜单栏里只能认出是个印。</p>
+    <div class="grid" data-icon="appF" data-glyph="glyphF"></div>
+  </section>
+
+  <section class="concept" id="G">
+    <div class="concept-head"><h2>G · 圈出那一天</h2><span>纸质日历上的习惯</span></div>
+    <p class="why">很多人会在挂历上用笔把亲人的生日圈起来，这个图标就是这个动作：一页日历，一个手画的红圈。好懂又有生活气。缺点：「日历」类图标本身很多，只靠那个手画的圈来区分；32px 以下红圈会变成一个小红点。</p>
+    <div class="grid" data-icon="appG" data-glyph="glyphG"></div>
+  </section>
+</div>
+
+<script>
+  const use = (id, size) => `<svg width="${size}" height="${size}"><use href="#${id}"/></svg>`;
+  const ids = ['appD', 'appE', 'appF', 'appG'];
+  for (const dock of document.querySelectorAll('[data-lineup]')) dock.innerHTML = ids.map(id => `<div class="ours">${use(id, 72)}</div>`).join('');
+  for (const el of document.querySelectorAll('[data-small]')) el.innerHTML = ids.map(id => use(id, +el.dataset.small)).join('<i style="display:inline-block;width:12px"></i>');
+  for (const el of document.querySelectorAll('[data-glyphs]')) el.innerHTML = ['glyphD', 'glyphE', 'glyphF', 'glyphG'].map(id => use(id, 16)).join('<i style="display:inline-block;width:14px"></i>');
+  for (const grid of document.querySelectorAll('.grid')) {
+    const icon = grid.dataset.icon, glyph = grid.dataset.glyph;
+    const ph = c => `<div class="ph" style="background:${c}"></div>`;
+    const dock = cls => `<div class="desk ${cls}"><div class="dock">${ph('#9DB4C8')}${ph('#D9C39A')}<div class="ours"><span class="tip">岁岁</span>${use(icon, 72)}</div>${ph('#B7A6C9')}${ph('#A9C2AE')}</div></div>`;
+    const ladder = cls => `<div class="ladder ${cls}">${[128, 64, 32, 16].map(s => `<figure>${use(icon, s)}<figcaption>${s}px</figcaption></figure>`).join('')}</div>`;
+    grid.innerHTML = `
+      <div><div class="hero">${use(icon, 256)}</div></div>
+      <div>
+        <div class="block"><p class="label">Dock（浅色 / 深色壁纸）</p><div class="pair">${dock('')}${dock('dark')}</div></div>
+        <div class="block"><p class="label">尺寸</p><div class="pair">${ladder('')}${ladder('dark')}</div></div>
+        <div class="block"><p class="label">macOS 菜单栏托盘（单色，实际 16px；右边放大 4 倍）</p>
+          <div class="bar light"><i class="dim"></i><i class="dim"></i><span class="ours">${use(glyph, 16)}</span><span>12月4日 周五 09:41</span></div>
+          <div class="bar dark" style="margin-top:8px;--cut:#252525"><i class="dim"></i><i class="dim"></i><span class="ours">${use(glyph, 16)}</span><span>12月4日 周五 09:41</span></div>
+          <div class="zoom"><div class="zl" style="--cut:#F2F2F2">${use(glyph, 64)}</div><div class="zd" style="--cut:#252525">${use(glyph, 64)}</div></div></div>
+        <div class="block"><p class="label">Windows 任务栏与托盘（彩色）</p>
+          <div class="win"><div class="left"><span class="slot"><i style="width:20px;height:20px;border-radius:4px;background:#555;display:block"></i></span><span class="slot on">${use(icon, 26)}</span></div><div class="tray">${use(icon, 18)}<span>09:41</span></div></div></div>
+      </div>`;
+  }
+</script>
+</body>
+</html>

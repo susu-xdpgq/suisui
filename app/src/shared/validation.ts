@@ -1,5 +1,5 @@
 import { LunarMonth } from 'lunar-typescript';
-import { MAX_YEAR, MIN_YEAR } from './calendar';
+import { MAX_YEAR, MIN_YEAR, solarMonthLength } from './calendar';
 import type { AppData, ImportantEvent, Person, Tone } from './types';
 
 const UNSAFE_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
@@ -90,8 +90,10 @@ function eventValue(input: unknown, path: string, seen: Set<string>): ImportantE
   if (value.year !== undefined) result.year = integer(value.year, `${path}.year`, MIN_YEAR, MAX_YEAR);
   if (result.calendar === 'solar') {
     if (result.isLeapMonth) fail(path, '公历日期不能设置农历闰月');
-    const lastDay = new Date(result.year ?? 2000, result.month, 0).getDate();
-    if (result.day > lastDay) fail(path, '公历日期不存在；如不知道年份，请留空');
+    if (result.day > solarMonthLength(result.month)) fail(path, `${result.month}月没有${result.day}日`);
+    if (result.year !== undefined && result.day > solarMonthLength(result.month, result.year)) {
+      fail(path, `${result.year}年不是闰年，没有2月29日；可以去掉年份，或改选日期`);
+    }
   } else {
     if (result.day > 30) fail(path, '农历日期最多为三十');
     if (result.year !== undefined) {

@@ -115,10 +115,17 @@ export function getReminderDate(event: ImportantEvent, occurrence: Occurrence): 
   return date;
 }
 
+/** Traditional names, index 0 = 正月 / 初一. */
+export const LUNAR_MONTHS = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'] as const;
+export const LUNAR_DAYS = ['初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十', '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十', '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'] as const;
+
+/** Days a solar month can have when the year is unknown (February allows the 29th). */
+export function solarMonthLength(month: number, year?: number): number {
+  return new Date(year ?? 2000, month, 0).getDate();
+}
+
 export function describeDate(event: ImportantEvent): string {
   const year = event.year === undefined ? '' : `${event.year}年`;
   if (event.calendar === 'solar') return `公历 ${year}${event.month}月${event.day}日`;
-  const months = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'];
-  const days = ['初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十', '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十', '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'];
-  return `农历 ${year}${event.isLeapMonth ? '闰' : ''}${months[event.month - 1]}月${days[event.day - 1]}`;
+  return `农历 ${year}${event.isLeapMonth ? '闰' : ''}${LUNAR_MONTHS[event.month - 1]}月${LUNAR_DAYS[event.day - 1]}`;
 }

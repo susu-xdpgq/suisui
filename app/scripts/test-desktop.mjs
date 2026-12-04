@@ -13,8 +13,8 @@ const errors=[];
 async function launch(){
   const instance=await electron.launch({...target,cwd:process.cwd(),env:environment,timeout:45000});
   const page=await instance.firstWindow();page.on('pageerror',error=>errors.push(error.message));
-  await page.getByRole('heading',{name:'近期日子',exact:true}).waitFor({timeout:30000});
-  await page.getByRole('button',{name:'记下第一位亲友',exact:true}).waitFor({timeout:10000}).catch(()=>{});
+  await page.getByRole('heading',{name:'接下来',exact:true}).waitFor({timeout:30000});
+  await page.getByRole('button',{name:'添加第一位亲友',exact:true}).waitFor({timeout:10000}).catch(()=>{});
   return {instance,page};
 }
 try{
@@ -22,7 +22,7 @@ try{
   assert.equal(await page.evaluate(()=>typeof window.require),'undefined');
   assert.equal((await page.evaluate(()=>window.importantDays.getState())).people.length,0);
   await page.screenshot({path:join(run,'empty.png'),animations:'disabled'});
-  await page.getByRole('button',{name:'记下第一位亲友',exact:true}).click();
+  await page.getByRole('button',{name:'添加第一位亲友',exact:true}).click();
   await page.getByPlaceholder('怎么称呼 TA').fill('测试亲友');
   await page.getByPlaceholder('亲人、朋友、爱人…').fill('朋友');
   await page.locator('textarea').fill('隐私备注不要出现在日历里');
@@ -85,11 +85,11 @@ try{
   await app.close();app=undefined;
   // Reopen the actual persisted Electron user-data directory.
   app=await electron.launch({...target,cwd:process.cwd(),env:environment,timeout:45000});page=await app.firstWindow();page.on('pageerror',error=>errors.push(error.message));
-  await page.getByRole('heading',{name:'近期日子',exact:true}).waitFor();
+  await page.getByRole('heading',{name:'接下来',exact:true}).waitFor();
   data=await page.evaluate(()=>window.importantDays.getState());assert.equal(data.people.length,1);assert.equal(data.people[0].events.length,2);assert.equal(data.people[0].notes,'修改后的喜好备注');assert.ok(data.people[0].events[0].calendarExport);
   // Show the fictional demo in this isolated run only; no real user data is touched.
   await page.evaluate(()=>window.importantDays.savePeople([]));await page.reload();
-  await page.getByRole('button',{name:'先看看虚构示例',exact:true}).click();
+  await page.getByRole('button',{name:'看看示例',exact:true}).click();
   await page.getByRole('button',{name:'编辑小满（示例）的生日',exact:true}).waitFor();
   assert.equal((await page.evaluate(()=>window.importantDays.getState())).people.length,0);
   await page.screenshot({path:join(run,'preview.png'),animations:'disabled'});
@@ -97,9 +97,9 @@ try{
   await page.screenshot({path:join(run,'editor.png'),animations:'disabled'});
   await page.getByRole('button',{name:'关闭面板',exact:true}).click();
   await page.getByRole('button',{name:'退出示例',exact:true}).click();
-  await page.getByRole('button',{name:'记下第一位亲友',exact:true}).waitFor();
+  await page.getByRole('button',{name:'添加第一位亲友',exact:true}).waitFor();
   assert.equal((await page.evaluate(()=>window.importantDays.getState())).people.length,0);
-  await page.getByRole('button',{name:'记下第一位亲友',exact:true}).click();
+  await page.getByRole('button',{name:'添加第一位亲友',exact:true}).click();
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
   await page.getByPlaceholder('怎么称呼 TA').fill('临近生日测试');

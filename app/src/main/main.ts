@@ -11,7 +11,7 @@ import { parseBackup } from '../shared/validation';
 
 const testMode=Boolean(process.env.IMPORTANT_DAYS_DATA_DIR);
 if(testMode) app.setPath('userData',resolve(process.env.IMPORTANT_DAYS_DATA_DIR!));
-app.setName('重要日子');
+app.setName('岁岁');
 app.setAppUserModelId('com.importantdays.desktop');
 let mainWindow:BrowserWindow|null=null;
 let tray:Tray|null=null;
@@ -21,6 +21,7 @@ let timer:NodeJS.Timeout|undefined;
 
 let lastCheck=new Date();
 let reminderError: string|undefined;
+const CHECK_ERROR='提醒检查未完成，请重新打开应用检查。';
 const uiPath=join(__dirname,'../renderer/index.html');
 const uiURL=pathToFileURL(uiPath).href;
 const iconPath=app.isPackaged?join(process.resourcesPath,'icon.png'):join(__dirname,'../../resources/icon.png');
@@ -28,7 +29,7 @@ const singleInstance=app.requestSingleInstanceLock();
 if(!singleInstance) app.quit();
 function showWindow(){ if(mainWindow){mainWindow.show();mainWindow.focus();}else createWindow(); }
 function createWindow(){
-  mainWindow=new BrowserWindow({width:1220,height:840,minWidth:940,minHeight:680,backgroundColor:'#f7f8f3',show:false,title:'重要日子',icon:iconPath,titleBarStyle:process.platform==='darwin'?'hiddenInset':'default',webPreferences:{preload:join(__dirname,'preload.cjs'),nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true}});
+  mainWindow=new BrowserWindow({width:1220,height:840,minWidth:940,minHeight:680,backgroundColor:'#F7F6F2',show:false,title:'岁岁',icon:iconPath,titleBarStyle:process.platform==='darwin'?'hiddenInset':'default',webPreferences:{preload:join(__dirname,'preload.cjs'),nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true}});
   mainWindow.once('ready-to-show',()=>mainWindow?.show());
   mainWindow.on('close',event=>{if(!quitting && tray){event.preventDefault();mainWindow?.hide();}});
   mainWindow.on('closed',()=>{mainWindow=null;});
@@ -38,14 +39,11 @@ function createWindow(){
   void mainWindow.loadFile(uiPath);
 }
 function createTray(){
-  const size=22;const pixels=Buffer.alloc(size*size*4);
-  const mark=(x:number,y:number)=>{const i=(y*size+x)*4;pixels[i]=process.platform==='darwin'?0:50;pixels[i+1]=process.platform==='darwin'?0:107;pixels[i+2]=process.platform==='darwin'?0:84;pixels[i+3]=255;};
-  for(let y=4;y<20;y++)for(let x=3;x<20;x++)if(x<5||x>17||y<6||y>17||y===9||y===10)mark(x,y);
-  for(let y=2;y<8;y++)for(const x of [7,8,14,15])mark(x,y);
-  for(let y=13;y<16;y++)for(let x=8;x<12;x++)mark(x,y);
-  const icon=nativeImage.createFromBitmap(pixels,{width:size,height:size});icon.setTemplateImage(process.platform==='darwin');
-  tray=new Tray(icon);tray.setToolTip('重要日子 · 后台提醒已运行');
-  tray.setContextMenu(Menu.buildFromTemplate([{label:'打开重要日子',click:showWindow},{type:'separator'},{label:'退出（停止系统通知）',click:()=>{quitting=true;app.quit();}}]));
+  // trayTemplate.png is a macOS template image (black + alpha, @2x picked up automatically); Windows uses a small colour ICO.
+  const trayFile=process.platform==='darwin'?'trayTemplate.png':'tray.ico';
+  const icon=nativeImage.createFromPath(app.isPackaged?join(process.resourcesPath,trayFile):join(__dirname,'../../resources',trayFile));
+  tray=new Tray(icon);tray.setToolTip('岁岁 · 后台提醒已运行');
+  tray.setContextMenu(Menu.buildFromTemplate([{label:'打开岁岁',click:showWindow},{type:'separator'},{label:'退出（停止系统通知）',click:()=>{quitting=true;app.quit();}}]));
   tray.on('click',showWindow);
 }
 function handle(channel:string,handler:(...args:any[])=>unknown){
@@ -120,14 +118,14 @@ function registerIPC(){
     return{status:'saved',path:destination,throughYear:result.throughYear,eventCount:result.eventCount};
   });
   handle('backup:export',async()=>{
-    const destination=await saveDialog(`重要日子-备份-${formatLocalDate(new Date())}.json`,'json','导出资料备份');
+    const destination=await saveDialog(`岁岁-备份-${formatLocalDate(new Date())}.json`,'json','导出资料备份');
     if(!destination)return{status:'cancelled'};
     const data=store.snapshot();
     await writeAtomic(destination,JSON.stringify({...data,notificationHistory:{}},null,2));
     return{status:'saved',path:destination};
   });
   handle('backup:import',async()=>{
-    const selection=await dialog.showOpenDialog(mainWindow!,{title:'选择重要日子备份',filters:[{name:'JSON 备份',extensions:['json']}],properties:['openFile']});
+    const selection=await dialog.showOpenDialog(mainWindow!,{title:'选择资料备份',filters:[{name:'JSON 备份',extensions:['json']}],properties:['openFile']});
     if(selection.canceled||!selection.filePaths[0])return{status:'cancelled'};
     const selected=selection.filePaths[0];
     const validated = await readBackup(selected);
@@ -138,7 +136,7 @@ function registerIPC(){
   handle('notification:test',()=>{
     const supported=Notification.isSupported();
     if(supported&&!testMode){
-      const n=new Notification({title:'重要日子',body:'这是一条测试通知。你可以在这里收到生日和纪念日提醒。',silent:false});
+      const n=new Notification({title:'岁岁',body:'这是一条测试通知。你可以在这里收到生日和纪念日提醒。',silent:false});
       n.on('click',showWindow);
       n.on('failed',()=>{reminderError='测试通知未能发出，请检查系统通知设置。';});
       n.on('show',()=>{reminderError=undefined;});
@@ -159,7 +157,8 @@ function dispatch(item: DueNotification, now: Date) {
   const attempt = { count: (prior?.count ?? 0) + 1, retryAt: Infinity, trigger };
   attempted.set(key, attempt);
   const accepted = async () => {
-    if (attempt.count > 1) reminderError = undefined;
+    // Any delivered reminder proves notifications work again, whichever reminder failed earlier.
+    reminderError = undefined;
     try { await store.markNotified(key, new Date()); }
     catch { reminderError = '系统已接收通知，但发送记录未能保存。'; }
     finally { pending.delete(key); }
@@ -191,22 +190,24 @@ function checkReminders() {
     }
     const start = attempted.size ? sessionStart : previous;
     const due = dueNotifications(store.snapshot(), now, start);
+    if (reminderError === CHECK_ERROR) reminderError = undefined;
     if (!due.length || !Notification.isSupported()) return;
     for (const item of due) {
       if (item.trigger > previous || attempted.has(item.key)) dispatch(item, now);
     }
-  } catch { reminderError = '提醒检查未完成，请重新打开应用检查。'; }
+  } catch { reminderError = CHECK_ERROR; }
 }
 if(singleInstance){
   app.on('second-instance',showWindow);
   app.whenReady().then(async()=>{
-    if(process.platform==='darwin')app.dock?.setIcon(iconPath);
+    // Packaged builds take the multi-size icon from the bundle; only a dev run needs the PNG.
+    if(process.platform==='darwin'&&!app.isPackaged)app.dock?.setIcon(iconPath);
     store=new DataStore(app.getPath('userData'));
     try{await store.initialize();}catch{
       if (!await recoverOnStartup()) { app.quit(); return; }
     }
     Menu.setApplicationMenu(Menu.buildFromTemplate([
-      ...(process.platform==='darwin'?[{label:'重要日子',submenu:[{role:'about' as const},{type:'separator' as const},{role:'hide' as const},{role:'hideOthers' as const},{type:'separator' as const},{label:'退出重要日子',accelerator:'Cmd+Q',click:()=>{quitting=true;app.quit();}}]}]:[]),
+      ...(process.platform==='darwin'?[{label:'岁岁',submenu:[{role:'about' as const},{type:'separator' as const},{role:'hide' as const},{role:'hideOthers' as const},{type:'separator' as const},{label:'退出岁岁',accelerator:'Cmd+Q',click:()=>{quitting=true;app.quit();}}]}]:[]),
       {label:'编辑',submenu:[{role:'undo'},{role:'redo'},{type:'separator'},{role:'cut'},{role:'copy'},{role:'paste'},{role:'selectAll'}]},
       {label:'窗口',submenu:[{role:'minimize'},{label:'显示主窗口',click:showWindow}]},
     ]));

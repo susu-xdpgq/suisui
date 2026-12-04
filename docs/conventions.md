@@ -10,7 +10,7 @@
 | `app/` | 源码、测试、构建配置 | 已按下方实施布局建立；构建产物不提交 |
 | `design/references/` | 设计参考与来源 | 素材附来源，避免抓取无关内容 |
 | `design/ui/` | 页面稿与交互说明 | 按页面英文名命名 |
-| `design/assets/` | 正式使用的视觉素材 | 英文文件名，保留授权说明 |
+| `design/assets/` | 正式使用的视觉素材 | 英文文件名，保留授权说明；应用图标素材在 `app-icon/` |
 | `scratch/` | 临时实验和验证资料 | 除 README 外不提交；删除仍须用户授权 |
 
 ## 已采用的实现约定
@@ -45,6 +45,8 @@
 在 `app/` 运行：`npm ci --cache ../scratch/npm-cache`（按锁文件安装项目依赖）、`npm run typecheck`、`npm test`、`npm run build`、`npm start`。依赖调整时只在项目中执行 `npm install` 并更新锁文件。
 
 应用级验证：`npm run test:desktop`。它在 `scratch/desktop-tests/` 创建隔离资料目录，运行实际 Electron 界面、IPC、保存和重启流程；文件选择器指向测试目录，不访问用户已有日历。`IMPORTANT_DAYS_DATA_DIR` 模式不发真实系统通知，因此不能据此宣称系统通知已经验收。
+
+图标：改了 `design/assets/app-icon/` 的像素图后，在 `app/` 运行 `swift scripts/make-icons.swift resources ../design/assets/app-icon`，重新生成 `app/resources/` 下的 icns、ico、托盘图等文件。
 
 打包：`npm run pack:mac` 为 Apple Silicon DMG，`npm run pack:mac:intel` 为 Intel DMG，`npm run pack:win` 为 Windows x64 安装程序；均使用 `--publish never`。最终产物须在源文件更新后重建，逐项标记构建与实机结果。
 

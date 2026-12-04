@@ -59,6 +59,12 @@ describe('one-time iCalendar export', () => {
     expect(first).toContain('应用内修改不会自动更新此日程');
   });
 
+  it('keeps the exact UID and PRODID after the rename, so exported event IDs do not change (see docs/decisions/0003)', () => {
+    const content = unfold(buildCalendar(person, event, new Date(2026, 0, 1), 1).content);
+    expect(content).toContain('UID:person-one.event-one.2026@important-days.local\r\n');
+    expect(content).toContain('PRODID:-//Important Days//Desktop 1.0//ZH-CN\r\n');
+  });
+
   it('reports the actual export cutoff near the supported year boundary', () => {
     const result = buildCalendar(person, { ...event, calendar: 'solar', month: 12, day: 31 }, new Date(2099, 0, 1), 10);
     expect(result.eventCount).toBe(2);
