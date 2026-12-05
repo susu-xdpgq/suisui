@@ -4,6 +4,8 @@
 
 应用名「岁岁」（原暂名「重要日子」），当前试用版是 v0.1.3，三个安装包在 `app/release/v0.1.3/` 的 `arm64/`、`intel/`、`windows/` 里，也都放在 GitHub 的 [Releases](https://github.com/susu-xdpgq/suisui/releases)（标为预发布）。v0.1.1 的三平台产物还在 `app/release/v0.1.1/`。改动和验证见 [进度](progress.md)。
 
+- v0.1.4 只把 Mac 安装窗口照「拾影」改成带箭头和中文说明的样子，三个包已在本机 `app/release/v0.1.4/` 打好并核对，发布说明草稿已写，**还没推送、没发布**；源码已提交。发布前要先问用户。背景图由 `app/scripts/make-dmg-background.swift` 生成。
+
 - 2026-12-02 的表单小修、12-04 的方向 A 界面改版和改名换图标，都已包含在 v0.1.3 里。这些改动已提交 Git，并推到公开仓库 [susu-xdpgq/suisui](https://github.com/susu-xdpgq/suisui)。
 - 界面规则见 [桌面界面约定](../design/ui/desktop.md)，图标素材和重新生成方法见 [app-icon](../design/assets/app-icon/README.md)，哪些内部标识保留旧名见 [ADR-0003](decisions/0003-rename-suisui.md)。
 - 2026-12-04 已从 v0.1.3 DMG 装到 `/Applications/岁岁.app`，资料在 `~/Library/Application Support/岁岁`。以后重新打包要重装一次，装之前先退出正在运行的岁岁。
@@ -48,4 +50,4 @@
 - 没有访问用户日历；未来日历实测需获授权后仅添加虚构测试日程，清理/删除也须遵守授权边界。
 - `scratch/test-data/` 与 `scratch/desktop-tests/` 的测试资料保留供复查，不提交、不擅自删除。隔离测试模式不发送真实通知。
 
-最近更新：2026-12-05（MIT 许可证，v0.1.3 三个安装包放到 GitHub Releases）。
+最近更新：2026-12-06（Mac 安装窗口改版，v0.1.4 本机已打包、未发布）。
