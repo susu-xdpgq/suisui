@@ -1,5 +1,19 @@
 # 进度
 
+## 2026-12-06 · Mac 安装窗口照拾影改版，打 0.1.4 三个包（本机，未发布）
+
+- 用户看了 0.1.3 的安装窗口后，要求照「拾影」0.5.1 的做法改。原来的窗口用的是打包工具自带的灰底虚线箭头：箭头比图标低一截，右边写英文「Applications」，没有说明文字。
+- 先改规则：[桌面界面约定](../design/ui/desktop.md) 加了安装窗口一条，[目录约定](conventions.md) 加了重新生成背景图的命令。
+- 新增 `app/scripts/make-dmg-background.swift`，从 `package.json` 的 `build.dmg` 读窗口尺寸、图标大小和位置，画 600×400 背景（1x 和 2x）：应用背景色、主色箭头对准两个图标的中线、下面两行中文说明。`build.dmg` 改为 128 的图标、`background` 指向生成的图，右边快捷方式命名为「应用程序」。打包工具在有背景图时按图的尺寸定窗口大小，`window` 字段只给脚本读。
+- 版本改为 0.1.4，岁岁本身没改代码；Windows 包只是跟着改版本号重打。产物在 `app/release/v0.1.4/` 的 `arm64/`、`intel/`、`windows/`。
+- 验证：
+  - `npm run typecheck` 通过；`npm test` 7 个文件 71 项通过；打包版 arm64 应用跑 `npm run test:desktop` 通过（`scratch/desktop-tests/run-z0cWUm`）。
+  - 两个 DMG `hdiutil verify` 通过；里面的应用版本 0.1.4、appId 未变、`codesign --verify --deep --strict` 通过；Intel 包里是 x86_64，背景图和 arm64 包逐字节一致，快捷方式也叫「应用程序」。
+  - Windows `岁岁.exe` 仍带 9 档图标，版本 0.1.4。
+  - 挂载 arm64 DMG，只截安装窗口：浅色下箭头和图标对齐、右边显示「应用程序」、两行说明清楚；经用户同意临时切到深色，图标名字仍是深色字、看得清，截完已切回浅色。截图在 `scratch/icon-build-20261204/dmg-0.1.4-light.png`、`dmg-0.1.4-dark.png`。
+  - SHA-256：arm64 `6d818b22…4f2a`，Intel `6cc0abc8…bade`，Windows `6a3c2fdb…96e4`。
+- 用户确认后已在本机提交（作者 susu-xdpgq，不带 Claude 署名）。未做：没推送、没发布；发布说明草稿在 `scratch/release-notes-v0.1.4.md`；「应用程序」里装的还是 0.1.3（功能相同）。
+
 ## 2026-12-05 · 打 Intel Mac 和 Windows 包，上传到 v0.1.3
 
 - 用户要求把 Intel 和 Windows 版也打包上传。产物在 `app/release/v0.1.3/intel/` 和 `app/release/v0.1.3/windows/`，用的源码就是本条记录所在的提交；`v0.1.3` 标签仍指向 `e04da67`，那里的 Windows 配置还是旧的，从标签重打 Windows 包会缺 exe 图标。

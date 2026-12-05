@@ -1,6 +1,6 @@
 {
   "name": "important-days",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": true,
   "description": "A quiet place for the people and dates that matter.",
   "author": "岁岁",
@@ -59,20 +59,23 @@
     },
     "dmg": {
       "title": "岁岁",
+      "background": "resources/dmg-background.png",
+      "iconSize": 128,
       "window": {
-        "width": 540,
-        "height": 360
+        "width": 600,
+        "height": 400
       },
       "contents": [
         {
           "x": 150,
-          "y": 165
+          "y": 160
         },
         {
-          "x": 390,
-          "y": 165,
+          "x": 450,
+          "y": 160,
           "type": "link",
-          "path": "/Applications"
+          "path": "/Applications",
+          "name": "应用程序"
         }
       ]
     },

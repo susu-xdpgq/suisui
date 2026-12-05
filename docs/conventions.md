@@ -48,6 +48,8 @@
 
 图标：改了 `design/assets/app-icon/` 的像素图后，在 `app/` 运行 `swift scripts/make-icons.swift resources ../design/assets/app-icon`，重新生成 `app/resources/` 下的 icns、ico、托盘图等文件。
 
+Mac 安装窗口背景：改了 `app/package.json` 里 `build.dmg` 的窗口尺寸、图标大小或位置后，在 `app/` 运行 `swift scripts/make-dmg-background.swift`，重新生成 `app/resources/dmg-background.png` 和 `@2x`。打包工具会把两张合成高清背景，窗口大小取背景图尺寸。
+
 打包：`npm run pack:mac` 为 Apple Silicon DMG，`npm run pack:mac:intel` 为 Intel DMG，`npm run pack:win` 为 Windows x64 安装程序；均使用 `--publish never`。最终产物须在源文件更新后重建，逐项标记构建与实机结果。
 
 存储测试使用 `scratch/test-data/` 的虚构资料，正式测试不删除临时目录；导出文件可在临时目录做标准解析验证。应用级验证禁止读写真实资料，外部日历添加与清理仍遵循用户授权边界。
