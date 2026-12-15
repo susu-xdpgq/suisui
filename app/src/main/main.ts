@@ -3,6 +3,8 @@ import { copyFile, readFile, stat } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { extname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { nativeCalendar, pretendCalendar } from './calendar-helper';
+import { CalendarSync } from './calendar-sync';
 import { DataStore, MAX_DATA_BYTES, writeAtomic } from './storage';
 import { dueNotifications, reminderStatus, RETRY_WINDOW_MS, type DueNotification } from './scheduler';
 import { buildCalendar } from '../shared/ics';
@@ -18,6 +20,8 @@ let mainWindow:BrowserWindow|null=null;
 let tray:Tray|null=null;
 let quitting=false;
 let store:DataStore;
+/** macOS only: elsewhere days reach a calendar as an exported file. */
+let calendar:CalendarSync|undefined;
 let timer:NodeJS.Timeout|undefined;
 
 let lastCheck=new Date();
@@ -80,7 +84,7 @@ async function recoverOnStartup(): Promise<boolean> {
     if (selected.canceled || !selected.filePaths.length) continue;
     try {
       const backup = await readBackup(selected.filePaths[0]);
-      const confirm = await dialog.showMessageBox({message: `恢复这份备份中的 ${backup.people.length} 位亲友？`, buttons: ['取消','恢复'],defaultId:0,cancelId:0});
+      const confirm = await dialog.showMessageBox({message: `恢复这份备份中的 ${backup.people.length} 位亲友？`, detail: '「岁岁」日历里今天及以后的日程也会换成备份里的日子。', buttons: ['取消','恢复'],defaultId:0,cancelId:0});
       if (confirm.response !== 1) continue;
       await copyFile(store.filePath, join(store.directory, `before-recovery-${randomUUID()}.json`));
       await store.savePeople(backup.people);
@@ -99,8 +103,14 @@ function registerIPC(){
     if (error) throw new Error('系统无法打开日历文件。请在日历应用中选择导入。');
   });
   handle('data:get',()=>store.snapshot());
-  handle('data:save-people',async input=>store.savePeople(input));
-  handle('app:info',()=>({version:app.getVersion(),platform:process.platform,dataPath:store.directory,notificationSupported:Notification.isSupported(),testMode,reminderError,...reminderStatus(store.snapshot(),new Date())}));
+  handle('data:save-people',async input=>{const saved=await store.savePeople(input);void calendar?.sync();return saved;});
+  handle('calendar:settled',()=>calendar?.settled());
+  handle('calendar:connect',(create:unknown,placeId:unknown)=>{
+    if(!calendar)throw new Error('这台电脑不支持直接添加到日历。');
+    return calendar.connect(create===true,typeof placeId==='string'?placeId:undefined);
+  });
+  handle('calendar:open-settings',()=>shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars'));
+  handle('app:info',()=>({version:app.getVersion(),platform:process.platform,dataPath:store.directory,notificationSupported:Notification.isSupported(),testMode,reminderError,calendar:calendar?.status,...reminderStatus(store.snapshot(),new Date())}));
   handle('calendar:export',async(personId:unknown,eventId:unknown)=>{
     if(typeof personId!=='string'||typeof eventId!=='string')throw new Error('请选择要导出的日子。');
     const person=store.snapshot().people.find(p=>p.id===personId);
@@ -130,9 +140,11 @@ function registerIPC(){
     if(selection.canceled||!selection.filePaths[0])return{status:'cancelled'};
     const selected=selection.filePaths[0];
     const validated = await readBackup(selected);
-    const confirmation=await dialog.showMessageBox(mainWindow!,{type:'question',title:'恢复资料备份',message:`将恢复 ${validated.people.length} 位亲友的资料`,detail:'这会替换应用内当前资料。恢复前会自动保留一份本机备份；已导入外部日历的日程不受影响。',buttons:['取消','备份当前资料并恢复'],defaultId:0,cancelId:0,noLink:true});
+    const confirmation=await dialog.showMessageBox(mainWindow!,{type:'question',title:'恢复资料备份',message:`将恢复 ${validated.people.length} 位亲友的资料`,detail:`这会替换应用内当前资料${calendar&&calendar.status.state!=='off'?'，「岁岁」日历里今天及以后的日程也会换成备份里的日子':''}。恢复前会自动保留一份本机备份；以前用文件导入日历的日程不受影响。`,buttons:['取消','备份当前资料并恢复'],defaultId:0,cancelId:0,noLink:true});
     if(confirmation.response!==1)return{status:'cancelled'};
-    return{status:'imported',data:await store.importData(validated)};
+    const data=await store.importData(validated);
+    void calendar?.sync();
+    return{status:'imported',data};
   });
   handle('notification:test',()=>{
     const supported=Notification.isSupported();
@@ -185,6 +197,8 @@ function checkReminders() {
   const now = new Date();
   const previous = lastCheck;
   lastCheck = now;
+  // A new day moves the ten-year range on.
+  if (formatLocalDate(now) !== formatLocalDate(previous)) void calendar?.sync();
   try {
     for (const [key, attempt] of attempted) {
       if (now.getTime() - attempt.trigger > RETRY_WINDOW_MS) { attempted.delete(key); pending.delete(key); }
@@ -212,9 +226,25 @@ if(singleInstance){
       {label:'编辑',submenu:[{role:'undo'},{role:'redo'},{type:'separator'},{role:'cut'},{role:'copy'},{role:'paste'},{role:'selectAll'}]},
       {label:'窗口',submenu:[{role:'minimize'},{label:'显示主窗口',click:showWindow}]},
     ]));
+    if(process.platform==='darwin'){
+      // Test runs use a pretend calendar; with IMPORTANT_DAYS_REAL_CALENDAR they write to one of their own, never to 「岁岁」.
+      const pretend=testMode&&!process.env.IMPORTANT_DAYS_REAL_CALENDAR;
+      const program=app.isPackaged?join(process.resourcesPath,'calendar-helper'):join(__dirname,'../native/calendar-helper');
+      calendar=new CalendarSync(pretend?pretendCalendar(join(store.directory,'fake-calendar.json')):nativeCalendar(program),store.directory,testMode?'岁岁测试':'岁岁',()=>store.snapshot().people);
+      await calendar.initialize(store.existed);
+      // Back from System Settings or the Calendar app: look again at whatever was wrong.
+      app.on('browser-window-focus',()=>{if(calendar!.status.state!=='ok'&&!calendar!.busy)void calendar!.sync();});
+    }
     registerIPC();createTray();createWindow();sessionStart=lastCheck=new Date();timer=setInterval(()=>void checkReminders(),15000);
     app.on('activate',showWindow);
   });
 }
-app.on('before-quit',()=>{quitting=true;if(timer)clearInterval(timer);});
+let waitedForCalendar=false;
+app.on('before-quit',event=>{
+  quitting=true;if(timer)clearInterval(timer);
+  // What was just saved should reach the calendar before 岁岁 is gone; anything left over is done at the next start.
+  if(!calendar?.busy||waitedForCalendar)return;
+  event.preventDefault();waitedForCalendar=true;
+  void Promise.race([calendar.settled(),new Promise(done=>setTimeout(done,10_000))]).then(()=>app.quit());
+});
 app.on('window-all-closed',()=>{if(!tray)app.quit();});

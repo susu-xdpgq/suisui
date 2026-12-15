@@ -20,8 +20,9 @@ describe('notification text', () => {
     expect(noticeText(person(' \n '), event, on(0)).body).toBe('今天，12月22日周二');
     expect(noticeText(person(''), event, on(1)).body).toBe('明天，12月22日周二');
   });
-  it('never shows anything after the first written line', () => {
-    expect(JSON.stringify(noticeText(person('\n不吃香菜\nPRIVATE-SECOND-LINE'), event, on(7)))).not.toContain('PRIVATE');
+  it.each(['\n', '\r\n', '\r', '\v', '\f', '\u0085', '\u2028', '\u2029'])('never shows anything after the first line, even when that one is empty (%j)', newline => {
+    expect(JSON.stringify(noticeText(person(`喜欢抹茶${newline}PRIVATE`), event, on(7)))).not.toContain('PRIVATE');
+    expect(noticeText(person(` ${newline}PRIVATE`), event, on(7)).body).toBe('还有 7 天，12月22日周二');
   });
   it('shortens a long first line without splitting a combined emoji', () => {
     expect(noticeText(person('👨‍👩‍👧'.repeat(200)), event, on(7)).body).toBe(`还有 7 天，12月22日周二\nTA 的喜好：${'👨‍👩‍👧'.repeat(60)}…`);

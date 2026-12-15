@@ -1,6 +1,6 @@
 {
   "name": "important-days",
-  "version": "0.1.6",
+  "version": "0.2.0",
   "private": true,
   "description": "A quiet place for the people and dates that matter.",
   "author": "岁岁",
@@ -43,6 +43,7 @@
     },
     "files": [
       "dist/**/*",
+      "!dist/native",
       "package.json"
     ],
     "asar": true,
@@ -55,7 +56,17 @@
       "identity": "-",
       "hardenedRuntime": false,
       "artifactName": "Suisui-${version}-mac-${arch}.${ext}",
-      "icon": "resources/icon.icns"
+      "icon": "resources/icon.icns",
+      "extendInfo": {
+        "NSCalendarsFullAccessUsageDescription": "岁岁会新建一个「岁岁」日历，写入你选好的生日和纪念日，在你修改或删除时跟着更新。岁岁只管自己建的这一个，不看也不改其他日历里的日程。",
+        "NSCalendarsUsageDescription": "岁岁会新建一个「岁岁」日历，写入你选好的生日和纪念日，在你修改或删除时跟着更新。岁岁只管自己建的这一个，不看也不改其他日历里的日程。"
+      },
+      "extraResources": [
+        {
+          "from": "dist/native/calendar-helper",
+          "to": "calendar-helper"
+        }
+      ]
     },
     "dmg": {
       "title": "岁岁",
@@ -112,7 +123,8 @@
         "from": "resources/tray.ico",
         "to": "tray.ico"
       }
-    ]
+    ],
+    "afterSign": "scripts/sign-mac.mjs"
   },
   "type": "module"
 }

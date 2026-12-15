@@ -115,6 +115,14 @@ export function getReminderDate(event: ImportantEvent, occurrence: Occurrence): 
   return date;
 }
 
+/**
+ * Minutes from the all-day event's start (local midnight) to its reminder; negative is before.
+ * Real elapsed minutes, not days × 1440: a day can have 23 or 25 hours where clocks change.
+ */
+export function alarmMinutes(event: ImportantEvent, occurrence: Occurrence): number {
+  return Math.round((getReminderDate(event, occurrence).getTime() - parseLocalDate(occurrence.date).getTime()) / 60_000);
+}
+
 /** Traditional names, index 0 = 正月 / 初一. */
 export const LUNAR_MONTHS = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'] as const;
 export const LUNAR_DAYS = ['初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十', '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十', '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'] as const;

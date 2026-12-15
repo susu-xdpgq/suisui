@@ -15,5 +15,6 @@
 | [0002](0002-cross-platform-desktop.md) | 共享桌面实现（Electron + React + TypeScript） | 已采纳 | 2026-10-22 |
 | [0003](0003-rename-suisui.md) | 改名「岁岁」，内部标识沿用旧名 | 已采纳 | 2026-12-04 |
 | [0004](0004-relative-calendar-alarms.md) | 日历提醒用相对日程开始的分钟数 | 已采纳 | 2026-12-15 |
+| [0005](0005-native-mac-calendar.md) | Mac 上直接写系统日历，用自制证书签名 | 已采纳 | 2026-12-15 |
 
 > 状态:提议中 / 已采纳 / 已弃用 / 被取代

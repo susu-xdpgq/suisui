@@ -17,6 +17,8 @@ export class DataStore {
   private state: AppData = emptyData();
   private queue: Promise<unknown> = Promise.resolve();
   readonly filePath: string;
+  /** False when this computer had no data file at startup: a first run, or the file is gone. */
+  existed = true;
   constructor(readonly directory: string) { this.filePath=join(directory,'people.json'); }
   async initialize(): Promise<void> {
     await mkdir(this.directory,{recursive:true});
@@ -25,7 +27,7 @@ export class DataStore {
       if((await stat(this.filePath)).size>MAX_DATA_BYTES) throw new Error('资料文件超过 20 MB，请保留文件并联系维护者。');
       raw=await readFile(this.filePath,'utf8');
     }
-    catch(error) { if((error as NodeJS.ErrnoException).code==='ENOENT') return; throw error; }
+    catch(error) { if((error as NodeJS.ErrnoException).code==='ENOENT') { this.existed=false; return; } throw error; }
     if(Buffer.byteLength(raw)>MAX_DATA_BYTES) throw new Error('资料文件超过安全读取大小，请先保留文件并联系维护者。');
     const parsed=JSON.parse(raw) as Record<string,unknown>;
     const validated=parseBackup(parsed);

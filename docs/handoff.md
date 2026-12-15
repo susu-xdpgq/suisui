@@ -2,7 +2,13 @@
 
 ## 当前版本
 
-应用名「岁岁」（原暂名「重要日子」），当前试用版是 v0.1.6，两个 Mac 安装包在 `app/release/v0.1.6/` 的 `arm64/`、`intel/` 里；GitHub 的 [Releases](https://github.com/susu-xdpgq/suisui/releases)（标为预发布）只放两个 Mac 包。Windows 包 2026-12-15 经用户同意从 v0.1.3 和 v0.1.4 撤下，本地保留在对应版本的 `windows/` 里，恢复条件见 [路线图](roadmap.md)。v0.1.3 到 v0.1.5 的发布页和产物保留。v0.1.1 的三平台产物还在 `app/release/v0.1.1/`。改动和验证见 [进度](progress.md)。
+**进行中：v0.2.0「一键添加到 Mac 日历」已做完，Mac 上验证过，iPhone 由用户确认能响。** 改动都还没提交；提交、推送、发布要先问。安装包在 `app/release/v0.2.0/`，内容、验证和没验证的见 [进度](progress.md) 最上面一条。
+
+- 签名证书 `Suisui Self-Signed` 只在用户这台 Mac 的登录钥匙串里，还没有备份，要提醒用户从「钥匙串访问」导出一份自己保管。丢了的话，用户更新后要重新允许日历权限。
+- 真机测日历：`scratch/calendar-real/` 里有启动脚本和检查工具，只动名为「岁岁测试」的日历。应用必须用 `open` 启动，权限才算在岁岁头上。
+- 在 zsh 里查系统日志要写全 `/usr/bin/log`，直接写 `log` 会调到 zsh 自带的命令，什么都查不到。
+
+应用名「岁岁」（原暂名「重要日子」），已发布的最新版是 v0.1.6，两个 Mac 安装包在 `app/release/v0.1.6/` 的 `arm64/`、`intel/` 里；GitHub 的 [Releases](https://github.com/susu-xdpgq/suisui/releases)（标为预发布）只放两个 Mac 包。Windows 包 2026-12-15 经用户同意从 v0.1.3 和 v0.1.4 撤下，本地保留在对应版本的 `windows/` 里，恢复条件见 [路线图](roadmap.md)。v0.1.3 到 v0.1.5 的发布页和产物保留。v0.1.1 的三平台产物还在 `app/release/v0.1.1/`。改动和验证见 [进度](progress.md)。
 
 - v0.1.5 相对 v0.1.4：系统通知带上 TA 的喜好，README 和 spec 重写。
 - v0.1.6 相对 v0.1.5：修好了 Outlook 丢提醒、改成当天提醒不生效、错过的提醒没提示、日历带出生年份四个问题，见 [进度](progress.md) 2026-12-15。日历文件还没在 Outlook 和 Apple 日历里实际导入过。
@@ -11,7 +17,8 @@
 
 - 2026-12-02 的表单小修、12-04 的方向 A 界面改版和改名换图标，都已包含在 v0.1.3 里。这些改动已提交 Git，并推到公开仓库 [susu-xdpgq/suisui](https://github.com/susu-xdpgq/suisui)。
 - 界面规则见 [桌面界面约定](../design/ui/desktop.md)，图标素材和重新生成方法见 [app-icon](../design/assets/app-icon/README.md)，哪些内部标识保留旧名见 [ADR-0003](decisions/0003-rename-suisui.md)。
-- 2026-12-15 已从 v0.1.6 DMG 装到 `/Applications/岁岁.app`，资料在 `~/Library/Application Support/岁岁`。以后重新打包要重装一次，装之前先退出正在运行的岁岁。
+- 2026-12-15 已从 v0.2.0 DMG 装到 `/Applications/岁岁.app`（0.1.6 在废纸篓里，叫 `岁岁 0.1.6.app`），资料在 `~/Library/Application Support/岁岁`。以后重新打包要重装一次，装之前先退出正在运行的岁岁。
+- 本机升级到 0.2.0 后，「设置 → 发送测试」已确认弹出 macOS 横幅。现有日子尚待用户确认后写入真实日历，模拟日历添加测试已通过。
 - 待验：Intel Mac 和 Windows 实机验证（Intel 包到 v0.1.5 为止只在 Apple 芯片 Mac 上用 Rosetta 跑过桌面测试，v0.1.6 没运行过；Windows 包没运行过，安装、托盘、通知和开始菜单都没看过）；菜单栏托盘图标的目视确认，本机菜单栏太满看不到。
 - Windows exe 图标：`win` 配置已从 `signAndEditExecutable: false` 改成 `signExecutable: false`，只跳过签名、照常写资源。electron-builder 26 用纯 JS 的 resedit 改 exe，Mac 上不需要 wine。读 PE 资源核对过：`岁岁.exe` 里有 9 档图标和「岁岁」版本信息（0.1.3、0.1.4 都核对过），但没在 Windows 上看过实际显示。
 - Windows 已知问题：安装文件夹叫 `important-days`，因为中文产品名不符合打包器的命名规则。用户自选的目录路径里如果已经含 `important-days`，卸载时会连同那个目录里原有的文件一起删。是否改成不让选目录，等 Windows 实测时一起定，见 [进度](progress.md) 2026-12-05。
@@ -23,7 +30,7 @@
 
 用户最终选择 **Mac 和 Windows 都支持**；之前的单 Mac 选择已被替代。用户明确拒绝礼物准备状态、确认完成和持续催办。
 
-同时提供 **系统通知 / 添加到日历**，按日子选择一种。[Spec v1.0](spec.md) 是已确认范围。日历已实现一次性 `.ics` 导出；不等于自动同步，不保证点击一次就写入，文件已导出不能写成日历已成功添加。
+同时提供 **系统通知 / 添加到日历**，按日子选择一种。[Spec v1.0](spec.md) 是已确认范围。当时日历只有一次性 `.ics` 导出；0.2.0 起 Mac 上直接写进系统日历，见 [ADR-0005](decisions/0005-native-mac-calendar.md)。
 
 ## 已实施与验证
 
@@ -49,8 +56,8 @@
 - 项目依赖已安装并用 `app/package-lock.json` 固定；没有安装全局依赖。
 - Electron + TypeScript + React、本地 JSON 已成为实现，决定见 [0002-cross-platform-desktop.md](decisions/0002-cross-platform-desktop.md)。
 - 不能用 Mac 上的构建成功代替 Windows 的安装和通知验收。
-- 系统通知需要应用后台运行；日历导入成功后由日历负责，手机提醒依赖账户同步、事件提醒和通知设置。
-- 没有访问用户日历；未来日历实测需获授权后仅添加虚构测试日程，清理/删除也须遵守授权边界。
+- 系统通知需要应用后台运行；加进日历后由日历负责，手机提醒依赖 iCloud 同步和手机的通知设置，岁岁看不到手机有没有响。
+- 岁岁只动自己的「岁岁」日历。日历实测只用虚构日程、只写「岁岁测试」，事先告诉用户，不碰用户的其他日程。
 - `scratch/test-data/` 与 `scratch/desktop-tests/` 的测试资料保留供复查，不提交、不擅自删除。隔离测试模式不发送真实通知。
 
-最近更新：2026-12-15（v0.1.6 修四个提醒问题，本机已换新版）。
+最近更新：2026-12-15（v0.2.0 一键添加到日历，本机已换成 0.2.0，还没提交和发布）。

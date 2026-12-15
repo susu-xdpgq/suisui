@@ -6,10 +6,16 @@ const project=resolve('..');
 const runs=join(project,'scratch','desktop-tests');await mkdir(runs,{recursive:true});
 const run=await mkdtemp(join(runs,'run-'));
 const userData=join(run,'user-data');
-const environment={...process.env,IMPORTANT_DAYS_DATA_DIR:userData};delete environment.ELECTRON_RUN_AS_NODE;
+const environment={...process.env,IMPORTANT_DAYS_DATA_DIR:userData};delete environment.ELECTRON_RUN_AS_NODE;delete environment.IMPORTANT_DAYS_REAL_CALENDAR;
 const target=process.env.IMPORTANT_DAYS_EXECUTABLE?{executablePath:process.env.IMPORTANT_DAYS_EXECUTABLE,args:[]}:{args:['.']};
 let app;
 const errors=[];
+// The system calendar is played by a file in the test folder; the real one is never touched.
+const calendarFile=join(userData,'fake-calendar.json');
+const readCalendar=async()=>JSON.parse(await readFile(calendarFile,'utf8'));
+const playCalendar=async change=>{const state=await readCalendar().catch(()=>({}));change(state);await writeFile(calendarFile,JSON.stringify(state));};
+const shot=(page,name)=>page.screenshot({path:join(run,name),animations:'disabled'});
+const comeBack=async(app,page)=>{await app.evaluate(({app})=>{app.emit('browser-window-focus');});await page.evaluate(async()=>{await window.importantDays.calendarSettled();window.dispatchEvent(new Event('focus'));});};
 async function launch(){
   const instance=await electron.launch({...target,cwd:process.cwd(),env:environment,timeout:45000});
   const page=await instance.firstWindow();page.on('pageerror',error=>errors.push(error.message));
@@ -25,15 +31,26 @@ try{
   await page.getByRole('button',{name:'添加第一位亲友',exact:true}).click();
   await page.getByPlaceholder('怎么称呼 TA').fill('测试亲友');
   await page.getByPlaceholder('亲人、朋友、爱人…').fill('朋友');
-  await page.locator('textarea').fill('隐私备注不要出现在日历里');
+  await page.locator('textarea').fill('喜欢抹茶\n隐私备注不要出现在日历里');
   await page.getByRole('button',{name:'农历',exact:true}).click();
   await page.getByRole('combobox',{name:'月',exact:true}).selectOption('1');
   await page.getByRole('combobox',{name:'日',exact:true}).selectOption('1');
-  await page.getByRole('button',{name:/添加到日历 导入后由日历提醒/}).click();
+  await page.getByRole('button',{name:/添加到日历 退出也提醒，手机也能响/}).click();
   await page.getByRole('combobox',{name:'提前多久',exact:true}).selectOption('15');
   await page.getByLabel('提醒时间',{exact:true}).fill('09:30');
+  await shot(page,'editor-calendar.png');
+  // The person says no to the system first: everything is kept, the home page says what that means, and the file is still there.
+  await playCalendar(state=>{state.answer='denied';});
   await page.getByRole('button',{name:'保存资料',exact:true}).click();
-  await page.getByRole('dialog').waitFor({state:'hidden'});
+  await page.getByRole('heading',{name:'把日子加进日历',exact:true}).waitFor();
+  await shot(page,'calendar-intro.png');
+  await page.getByRole('button',{name:'添加',exact:true}).click();
+  await page.getByRole('heading',{name:'还没有允许访问日历',exact:true}).waitFor();
+  await shot(page,'calendar-denied.png');
+  await page.getByRole('button',{name:'关闭面板',exact:true}).click();
+  await page.getByText('还没有允许岁岁访问日历，有 1 个日子没写进去，到时候不会提醒。').waitFor();
+  await page.getByText('还没加进日历',{exact:false}).first().waitFor();
+  await shot(page,'calendar-notice.png');
   let data=await page.evaluate(()=>window.importantDays.getState());
   assert.equal(data.people[0].name,'测试亲友');assert.equal(data.people[0].events[0].calendar,'lunar');assert.equal(data.people[0].events[0].reminder.channel,'calendar');assert.equal(data.people[0].events[0].reminder.daysBefore,15);
   const calendarPath=join(run,'example.ics');
@@ -44,6 +61,22 @@ try{
   const ics=await readFile(calendarPath,'utf8');
   assert.match(ics,/BEGIN:VCALENDAR/);assert.match(ics,/BEGIN:VALARM/);assert.ok(!ics.includes('隐私备注'));assert.equal((ics.match(/BEGIN:VEVENT/g)||[]).length,10);
   assert.ok((await page.evaluate(()=>window.importantDays.getState())).people[0].events[0].calendarExport);
+  // Allowed after all: one click to agree, one to pick the account, and the days are there.
+  await playCalendar(state=>{state.access='ask';state.answer='allowed';});await comeBack(app,page);
+  await page.getByText('现在可以由岁岁直接把日子加进日历').waitFor();
+  await page.getByRole('button',{name:'添加到日历',exact:true}).click();
+  await page.getByText('有 1 个日子以前导出过文件').waitFor();
+  await page.getByRole('button',{name:'添加',exact:true}).click();
+  await page.getByRole('heading',{name:'「岁岁」日历放在哪里？',exact:true}).waitFor();
+  assert.equal(await page.getByRole('button',{name:/^iCloud/}).getAttribute('aria-pressed'),'true');
+  await shot(page,'calendar-account.png');
+  await page.getByRole('button',{name:'添加',exact:true}).click();
+  await page.getByRole('status').filter({hasText:'已加进 iCloud 的「岁岁」日历'}).waitFor();
+  await shot(page,'calendar-added.png');
+  let written=(await readCalendar()).calendars;
+  assert.equal(written.length,1);assert.equal(written[0].title,'岁岁测试');assert.equal(written[0].days.length,10);
+  assert.ok(written[0].days.every(day=>day.title==='测试亲友 · 生日'&&day.notes==='TA 的喜好：喜欢抹茶\n农历 正月初一'));
+  assert.equal(await page.getByRole('button',{name:'导出测试亲友的生日到日历',exact:true}).count(),0);
   await page.getByRole('button',{name:'编辑测试亲友的生日',exact:true}).click();
   await page.locator('textarea').fill('修改后的喜好备注');
   await page.getByRole('button',{name:'添加日子',exact:true}).click();
@@ -56,6 +89,8 @@ try{
   await customDays.fill('0');assert.equal(await customDays.isVisible(),true);
   await page.getByRole('button',{name:'保存资料',exact:true}).click();
   await page.getByRole('dialog').waitFor({state:'hidden'});
+  await page.getByRole('status').filter({hasText:'已保存，日历也更新了。'}).waitFor();
+  written=(await readCalendar()).calendars;assert.equal(written[0].days.length,10);assert.ok(written[0].days.every(day=>day.notes.startsWith('TA 的喜好：修改后的喜好备注')));
   data=await page.evaluate(()=>window.importantDays.getState());
   assert.equal(data.people[0].notes,'修改后的喜好备注');assert.equal(data.people[0].events.length,2);
   assert.equal(data.people[0].events[1].title,'相识纪念日');assert.equal(data.people[0].events[1].reminder.daysBefore,0);
@@ -71,6 +106,7 @@ try{
   await page.getByRole('button',{name:'用日历打开',exact:true}).click();
   assert.equal(await app.evaluate(()=>globalThis.verifiedOpen),calendarPath);
   await page.getByRole('button',{name:'设置',exact:true}).click();
+  await shot(page,'settings.png');
   const backupPath=join(run,'backup.json');
   await app.evaluate(({dialog},file)=>{dialog.showSaveDialog=async()=>({canceled:false,filePath:file});},backupPath);
   await page.getByRole('button',{name:'导出备份',exact:true}).click();
@@ -87,6 +123,24 @@ try{
   app=await electron.launch({...target,cwd:process.cwd(),env:environment,timeout:45000});page=await app.firstWindow();page.on('pageerror',error=>errors.push(error.message));
   await page.getByRole('heading',{name:'接下来',exact:true}).waitFor();
   data=await page.evaluate(()=>window.importantDays.getState());assert.equal(data.people.length,1);assert.equal(data.people[0].events.length,2);assert.equal(data.people[0].notes,'修改后的喜好备注');assert.ok(data.people[0].events[0].calendarExport);
+  // The calendar deleted in the Calendar app is not rebuilt behind the person's back.
+  await page.evaluate(()=>window.importantDays.calendarSettled());
+  assert.equal((await readCalendar()).calendars[0].days.length,10);
+  await playCalendar(state=>{state.calendars=[];});
+  await page.evaluate(async()=>window.importantDays.savePeople((await window.importantDays.getState()).people));await comeBack(app,page);
+  await page.getByText('找不到「岁岁」日历了').waitFor();await shot(page,'calendar-missing.png');
+  assert.deepEqual((await readCalendar()).calendars,[]);
+  await page.getByRole('button',{name:'重新添加',exact:true}).click();
+  await page.getByRole('heading',{name:'「岁岁」日历放在哪里？',exact:true}).waitFor();
+  await page.getByRole('button',{name:'添加',exact:true}).click();
+  await page.getByRole('status').filter({hasText:'已加进 iCloud 的「岁岁」日历'}).waitFor();
+  // Removing the person clears the days to come.
+  await page.getByRole('button',{name:'编辑测试亲友的生日',exact:true}).click();
+  await page.getByRole('button',{name:'移除这位亲友',exact:true}).click();
+  await page.getByText('「岁岁」日历里 TA 今天及以后的日程会一起删掉').waitFor();await shot(page,'calendar-remove.png');
+  await page.getByRole('button',{name:'移除这位亲友',exact:true}).click();
+  await page.getByRole('status').filter({hasText:'已移除，日历也更新了。'}).waitFor();
+  assert.deepEqual((await readCalendar()).calendars[0].days,[]);
   // Show the fictional demo in this isolated run only; no real user data is touched.
   await page.evaluate(()=>window.importantDays.savePeople([]));await page.reload();
   await page.getByRole('button',{name:'看看示例',exact:true}).click();
@@ -125,6 +179,6 @@ try{
   assert.equal(await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].isVisible()),false);
   await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].show());
   assert.deepEqual(errors,[]);
-  await writeFile(join(run,'results.json'),JSON.stringify({passed:true,checks:['context isolation','empty state','UI create lunar date','calendar channel','ICS export privacy and alarm','edit notes and multiple dates','custom zero-day reminder','backup export','invalid import retains data','backup restore','relaunch persistence','demo preview','missed reminder shown and moved to the day','close-to-tray'],pageErrors:errors},null,2));
+  await writeFile(join(run,'results.json'),JSON.stringify({passed:true,checks:['context isolation','empty state','UI create lunar date','calendar refused, notice and file fallback','ICS export privacy and alarm','calendar added, updated, rebuilt on request and cleared','edit notes and multiple dates','custom zero-day reminder','backup export','invalid import retains data','backup restore','relaunch persistence','demo preview','missed reminder shown and moved to the day','close-to-tray'],pageErrors:errors},null,2));
   console.log(JSON.stringify({passed:true,run,preview:join(run,'preview.png'),editor:join(run,'editor.png')},null,2));
 }finally{if(app)await app.close();}

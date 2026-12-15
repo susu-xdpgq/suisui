@@ -34,7 +34,8 @@
 - `app/src/main/`：Electron 主进程、preload、安全 IPC、本地存储与调度。
 - `app/src/renderer/`：React 页面、CSS 与界面图标。
 - `app/tests/`：日期、日历文件、数据、调度和应用级验证；正式测试留在这里。
-- `app/scripts/`：本地构建与验证脚本；不写 CI/CD。
+- `app/native/`：Mac 专用的 Swift 组件（写系统日历），构建时编译到 `app/dist/native/`。
+- `app/scripts/`：本地构建、签名与验证脚本；不写 CI/CD。
 - `app/resources/`：图标及打包资源；`app/index.html` 是页面入口。
 - `app/dist/`：编译输出；`app/release/`：安装包，两者均忽略。构建不主动清空历史产物。
 - `app/package.json`：项目依赖与命令；`app/package-lock.json` 固定版本。
@@ -45,11 +46,13 @@
 
 在 `app/` 运行：`npm ci --cache ../scratch/npm-cache`（按锁文件安装项目依赖）、`npm run typecheck`、`npm test`、`npm run build`、`npm start`。依赖调整时只在项目中执行 `npm install` 并更新锁文件。
 
-应用级验证：`npm run test:desktop`。它在 `scratch/desktop-tests/` 创建隔离资料目录，运行实际 Electron 界面、IPC、保存和重启流程；文件选择器指向测试目录，不访问用户已有日历。`IMPORTANT_DAYS_DATA_DIR` 模式不发真实系统通知，因此不能据此宣称系统通知已经验收。
+应用级验证：`npm run test:desktop`。它在 `scratch/desktop-tests/` 创建隔离资料目录，运行实际 Electron 界面、IPC、保存和重启流程；文件选择器指向测试目录；这个模式用一个假日历（资料目录里的 `fake-calendar.json`），不碰系统日历。真机验证日历时另设 `IMPORTANT_DAYS_REAL_CALENDAR=1`，只写「岁岁测试」日历，须先告诉用户，并由用户点「允许」。`IMPORTANT_DAYS_DATA_DIR` 模式不发真实系统通知，因此不能据此宣称系统通知已经验收。
 
 图标：改了 `design/assets/app-icon/` 的像素图后，在 `app/` 运行 `swift scripts/make-icons.swift resources ../design/assets/app-icon`，重新生成 `app/resources/` 下的 icns、ico、托盘图等文件。
 
 Mac 安装窗口背景：改了 `app/package.json` 里 `build.dmg` 的窗口尺寸、图标大小或位置后，在 `app/` 运行 `swift scripts/make-dmg-background.swift`，重新生成 `app/resources/dmg-background.png` 和 `@2x`。打包工具会把两张合成高清背景，窗口大小取背景图尺寸。
+
+Mac 签名：打包时用钥匙串里的自制证书 `Suisui Self-Signed` 重新签名（`app/scripts/sign-mac.mjs`），找不到就停下报错。私钥不导出到仓库，理由见 [ADR-0005](decisions/0005-native-mac-calendar.md)。
 
 打包：`npm run pack:mac` 为 Apple Silicon DMG，`npm run pack:mac:intel` 为 Intel DMG，`npm run pack:win` 为 Windows x64 安装程序；均使用 `--publish never`。最终产物须在源文件更新后重建，逐项标记构建与实机结果。
 

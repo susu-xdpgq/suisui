@@ -1,4 +1,4 @@
-import { describeDate, formatLocalDate, getOccurrences, getReminderDate, parseLocalDate } from './calendar';
+import { alarmMinutes, describeDate, formatLocalDate, getOccurrences, parseLocalDate } from './calendar';
 import type { ImportantEvent, Occurrence, Person } from './types';
 
 function escapeText(value: string): string {
@@ -29,12 +29,9 @@ function utcTimestamp(date: Date): string {
   return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
 }
 
-/**
- * Minutes from the all-day event's start (local midnight), because Outlook drops alarms given as an absolute time.
- * Real elapsed minutes, not days × 1440: a day can have 23 or 25 hours where clocks change.
- */
+/** Relative to the start, because Outlook drops alarms given as an absolute time. */
 function alarmOffset(event: ImportantEvent, occurrence: Occurrence): string {
-  const minutes = Math.round((getReminderDate(event, occurrence).getTime() - parseLocalDate(occurrence.date).getTime()) / 60_000);
+  const minutes = alarmMinutes(event, occurrence);
   return `${minutes < 0 ? '-' : ''}PT${Math.abs(minutes)}M`;
 }
 
