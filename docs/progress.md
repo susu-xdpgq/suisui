@@ -1,6 +1,6 @@
 # 进度
 
-## 2026-12-15 · 一键添加到 Mac 日历（v0.2.0，还没提交和发布）
+## 2026-12-15 · 一键添加到 Mac 日历（v0.2.0，已发布）
 
 - 起因：用户说导出文件再自己导入，「有这个功夫我为什么不自己一条一条写呢」。现在选了「添加到日历」的日子，保存后直接写进 Mac「日历」里的「岁岁」日历，改了、删了都跟着变。规则见 [spec 第 5 节](spec.md)，取舍见 [ADR-0005](decisions/0005-native-mac-calendar.md)。Windows 仍是导出文件。
 - 新增：Swift 组件 `app/native/calendar-helper.swift`、比对逻辑 `app/src/shared/calendar-sync.ts`、主进程同步 `app/src/main/calendar-sync.ts`、说明窗口 `app/src/renderer/CalendarDialog.tsx`、自制证书签名 `app/scripts/sign-mac.mjs`。`people.json` 的格式没变。
@@ -19,6 +19,7 @@
   - 文案跟着改：原来只说「登录同一 Apple 账户的 iPhone 也会响」，会让人以为什么都不用做。现在写明要先打开 iCloud 日历，设置页和 README 写了路径和自查方法。路径按 Apple 支持文档核对，没有在手机上走过。
 - 本机：经用户同意，2026-12-15 23:32 正常退出 0.1.6，移到废纸篓，从 0.2.0 的 DMG 装到 `/Applications` 并打开。签名校验通过，`people.json` 替换前后 SHA-256 相同，没有查看内容。
 - 升级后验收：在已安装的 0.2.0 点「设置 → 发送测试」，macOS 确认弹出横幅，操作时没有重新请求通知权限。在首页打开「添加到日历」后，确认会先说明写入范围和权限，再由用户操作；正式资料没有写入日历。用同一份已安装的程序和隔离资料重跑 `npm run test:desktop`，模拟日历的添加、更新和移除通过；`npm test` 仍为 128 项通过。
+- 发布：经用户同意，提交 `06637bd` 并推送，发布 [v0.2.0](https://github.com/susu-xdpgq/suisui/releases/tag/v0.2.0)（预发布，标签指向该提交，说明原稿在 `scratch/release-notes-v0.2.0.md`）。GitHub 和本地的 SHA-256 一致；未登录访问两个下载地址都是 200，大小一致；线上 README 和本地一致。
 - **没验证**：从这台 Mac 升级后把现有日子写进真实日历；在真实系统里拒绝或收回权限（只用假日历测过）；Intel 包没运行过；macOS 13、Google 和公司账户。
 
 ## 2026-12-15 · 发布 v0.1.6，换掉本机的 0.1.3
