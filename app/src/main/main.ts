@@ -7,6 +7,7 @@ import { DataStore, MAX_DATA_BYTES, writeAtomic } from './storage';
 import { dueNotifications, type DueNotification } from './scheduler';
 import { buildCalendar } from '../shared/ics';
 import { formatLocalDate } from '../shared/calendar';
+import { noticeText } from '../shared/notice';
 import { parseBackup } from '../shared/validation';
 
 const testMode=Boolean(process.env.IMPORTANT_DAYS_DATA_DIR);
@@ -170,8 +171,7 @@ function dispatch(item: DueNotification, now: Date) {
     if (!/denied|not allowed|UNErrorDomain.*1\b/i.test(error)) attempt.retryAt = Date.now() + 15_000;
   };
   try {
-    const days = occurrence.daysUntil;
-    const notification = new Notification({ title: `${person.name} · ${event.title}`, body: days === 0 ? '今天是这个重要的日子。' : `还有 ${days} 天，${occurrence.date}。` });
+    const notification = new Notification(noticeText(person, event, occurrence));
     pending.set(key, notification);
     notification.once('click', showWindow);
     notification.once('failed', (_event, error) => failed(error));

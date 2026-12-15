@@ -7,6 +7,7 @@
 | `docs/` | 需求、工作规则、进度、交接与验证说明 | 英文小写文件名；过时内容标记状态，不自动删除 |
 | `docs/decisions/` | 已确定的重要技术决策 | `0001-short-title.md` 递增编号；不把未确认建议写成决策 |
 | `docs/spec/` | 必要时拆分的详细功能规格 | 英文 kebab-case；主规格链接引用 |
+| `docs/images/` | README 用的应用截图 | 只用应用自带的虚构示例，取自 `npm run test:desktop` 生成的 `preview.png`；首页改版后更新 |
 | `app/` | 源码、测试、构建配置 | 已按下方实施布局建立；构建产物不提交 |
 | `design/references/` | 设计参考与来源 | 素材附来源，避免抓取无关内容 |
 | `design/ui/` | 页面稿与交互说明 | 按页面英文名命名 |

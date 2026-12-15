@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AppData, AppInfo, ImportantEvent, Occurrence, Person } from '../shared/types';
 import { describeDate, formatLocalDate, getOccurrences, LUNAR_DAYS, LUNAR_MONTHS, nextOccurrence } from '../shared/calendar';
+import { firstLine } from '../shared/notice';
 import brandMark from '../../../design/assets/app-icon/sprite-16.png';
 import { Icon, type IconName } from './icons';
 import { PersonEditor, newEvent } from './PersonEditor';
@@ -34,10 +35,6 @@ const lunarText = (event: ImportantEvent) => `农历${event.isLeapMonth ? '闰' 
 /** 生日 · 28 岁 · 农历冬月初六 — the solar date already shows in the date block. */
 function eventMeta({ event, occurrence }: Entry) {
   return [event.title, occurrence.age !== undefined ? `${occurrence.age}${event.kind === 'birthday' ? ' 岁' : ' 周年'}` : '', event.calendar === 'lunar' ? lunarText(event) : ''].filter(Boolean).join(' · ');
-}
-
-function firstLine(text: string) {
-  return text.split('\n').map(line => line.trim()).find(Boolean) ?? '';
 }
 
 function reminderText(event: ImportantEvent) {
@@ -226,7 +223,7 @@ export function App() {
   const settings = <>
     <div className="settings-grid">
       <section className="panel"><h2>提醒方式</h2><p className="panel-lead">每个日子单独选一种方式，只提醒一次。</p>
-        <div className="explainer"><Icon name="bell" size={18}/><div><strong>系统通知</strong><p>关闭窗口后，应用留在菜单栏或托盘继续运行。完全退出、关机或休眠时不能准时提醒；电脑重启后，需要手动打开应用。错过的日子可以回到首页查看，不补发历史通知。</p></div></div>
+        <div className="explainer"><Icon name="bell" size={18}/><div><strong>系统通知</strong><p>通知里会写上还有几天，以及 TA 喜好的第一行。关闭窗口后，应用留在菜单栏或托盘继续运行。完全退出、关机或休眠时不能准时提醒；电脑重启后，需要手动打开应用。错过的日子可以回到首页查看，不补发历史通知。</p></div></div>
         <div className="explainer"><Icon name="calendar" size={18}/><div><strong>添加到日历</strong><p>导出 .ics 文件，打开并在日历中确认导入。完成后由日历负责提醒，可以退出本应用。想在手机收到提醒，请选择手机也在同步的日历账户。</p></div></div>
         <div className="panel-action"><div><strong>试试系统通知</strong><span>{info?.notificationSupported ? '系统支持通知，仍需允许通知权限' : '当前环境暂不支持系统通知'}</span></div><button className="button secondary" disabled={busy || !info?.notificationSupported} onClick={() => void runAction('notification')}><Icon name="bell" size={16}/>{busy ? '请稍候…' : '发送测试'}</button></div>
         <p className="field-help">没有收到？请检查系统通知设置、专注模式与勿扰模式。</p>

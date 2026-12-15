@@ -10,7 +10,7 @@ async function start(options: { damaged?: boolean; decline?: boolean; permission
   const file = join(directory, 'people.json');
   const backup = join(directory, 'backup.json');
   const data: AppData = {schemaVersion: 1, notificationHistory: {}, people: [{
-    id:'sample', name:'虚构亲友', relationship:'', tone:'sage', notes:'', events:[{
+    id:'sample', name:'虚构亲友', relationship:'', tone:'sage', notes:'不吃香菜\n第二行不给旁人看', events:[{
       id:'day', title:'生日', kind:'birthday', calendar:'solar', month:12, day:7,
       isLeapMonth:false, leapDayPolicy:'feb28', leapMonthPolicy:'regular',
       reminder:{enabled:true,channel:'system',daysBefore:7,time:'09:00'}
@@ -32,8 +32,10 @@ async function start(options: { damaged?: boolean; decline?: boolean; permission
     getPath:()=>directory, getVersion:()=>'test', whenReady:()=>Promise.resolve(), quit:vi.fn()
   });
   let attempts = 0;
+  const sent: {title: string; body: string}[] = [];
   class MockNotification extends EventEmitter {
     static isSupported() { return true; }
+    constructor(options: {title: string; body: string}) { super(); sent.push(options); }
     show() {
       attempts++;
       if (options.deniedOnce) { if (attempts === 1) this.emit('failed', {}, 'not allowed'); else this.emit('show'); return; }
@@ -60,7 +62,7 @@ async function start(options: { damaged?: boolean; decline?: boolean; permission
   await import('../src/main/main');
   await vi.waitFor(()=>expect(check || app.quit.mock.calls.length).toBeTruthy());
   const info = async () => await handlers.get('app:info')!({sender: window!.webContents, senderFrame: window!.webContents.mainFrame}) as {reminderError?: string};
-  return {file,directory,info,count:()=>attempts, tick:(seconds:number)=>{
+  return {file,directory,info,sent,count:()=>attempts, tick:(seconds:number)=>{
     vi.setSystemTime(new Date(2026,10,30,9,0,seconds)); check?.();
   }};
 }
@@ -70,6 +72,7 @@ it('records delivery only after acceptance and retries a temporary rejection onc
   const run=await start();
   run.tick(2);
   expect(run.count()).toBe(1);
+  expect(run.sent[0]).toEqual({title:'虚构亲友 · 生日', body:'还有 7 天，12月7日周一\nTA 的喜好：不吃香菜'});
   expect(JSON.parse(await readFile(run.file,'utf8')).notificationHistory).toEqual({});
   run.tick(17);
   expect(run.count()).toBe(2);
