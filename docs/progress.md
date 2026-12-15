@@ -1,5 +1,17 @@
 # 进度
 
+## 2026-12-15 · 发布 v0.1.6，换掉本机的 0.1.3
+
+- 用户同意提交、推送、发布 v0.1.6，并替换本机安装的版本。内容是下面「四个提醒问题」这一条，产物在 `app/release/v0.1.6/` 的 `arm64/`、`intel/`。
+- 打包检查：
+  - 两个包版本都是 0.1.6、appId 未变、最低 macOS 13，`codesign --verify --deep --strict` 和 `hdiutil verify` 通过。
+  - 打包版 arm64 跑 `npm run test:desktop` 通过（`scratch/desktop-tests/run-iQwsML`）。
+  - Intel 包没有运行，免得在这台 Mac 上再弹「即将结束支持」的提示；它的 `app.asar` 和 arm64 包逐字节一致。发布说明和 README 写明了这一点。
+  - SHA-256：arm64 `aad82237…ec2f`，Intel `8cd29f14…ac21`。
+- 提交 `16f99de` 并推送，发布 [v0.1.6](https://github.com/susu-xdpgq/suisui/releases/tag/v0.1.6)（预发布，标签指向该提交，说明原稿在 `scratch/release-notes-v0.1.6.md`）。GitHub 和本地的 SHA-256 一致；未登录访问两个下载地址都是 200，大小一致；线上 README 和本地一致。
+- 本机：正常退出 0.1.3，移到废纸篓（`岁岁 0.1.3.app`），从 0.1.6 的 DMG 装到 `/Applications` 并打开。`people.json` 替换前后 SHA-256 相同，没有查看内容。
+- 没做：装好后没有发测试通知，通知权限是否沿用由用户在「设置」里点「发送测试」确认。
+
 ## 2026-12-15 · 修好 v0.1.5 留下的四个提醒问题（v0.1.6）
 
 - **Outlook 丢提醒**：日历文件里的提醒从绝对时间改成相对日程开始的分钟数，理由和取舍见 [ADR-0004](decisions/0004-relative-calendar-alarms.md)。Outlook 没有「日程开始之后」的提醒，「当天 9 点」按微软文档会变成前一天 15 点，导出窗口和 README 都写明了。
