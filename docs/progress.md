@@ -1,6 +1,6 @@
 # 进度
 
-## 2026-12-15 · 打 v0.1.5 的两个 Mac 包
+## 2026-12-15 · 发布 v0.1.5（两个 Mac 包）
 
 - 用户同意提交、推送、发布 v0.1.5，并从仓库简介里去掉 Windows。内容是下面「通知带上喜好」这一条的改动，只出 Apple 芯片和 Intel 两个包，产物在 `app/release/v0.1.5/` 的 `arm64/`、`intel/`。
 - 验证：
@@ -9,7 +9,10 @@
   - 打包版跑 `npm run test:desktop` 都通过：arm64 `run-EB2p7P`，Intel 经 Rosetta 转译 `run-hQ1AfD`。没在真正的 Intel Mac 上试。
   - **第一次亲眼看到通知横幅**：用户打开「允许通知」后，用 0.1.5 和虚构内容发了两条，系统日志为 `as banner`，截图在 `scratch/notice-20261215/short.png`、`long.png`。标题、倒计时和喜好显示完整，60 个字的长喜好约占三行。内容由 `noticeText` 生成，但由测试脚本发出，没等真实的定时提醒。
   - SHA-256：arm64 `d076ec9a…b6a7`，Intel `99b14f23…0fdc`。
-- 在 Apple 芯片 Mac 上运行 Intel 包，macOS 26.5 会弹「即将结束对 Intel 芯片 App 的支持」。
+- 在 Apple 芯片 Mac 上运行 Intel 包，macOS 26.5 会弹「即将结束对 Intel 芯片 App 的支持」，测试后被用户看到过。以后在这台 Mac 上试跑 Intel 包，先告诉用户会弹这条提示。
+- 提交 `6d3e97b` 并推送，发布 [v0.1.5](https://github.com/susu-xdpgq/suisui/releases/tag/v0.1.5)（预发布，标签指向该提交，说明原稿在 `scratch/release-notes-v0.1.5.md`）。仓库简介改为「Mac 桌面应用」。
+- 发布后核对：GitHub、本地、发布说明三处的 SHA-256 一致；未登录访问两个下载地址都是 200，大小一致；线上 README 和本地一致，截图能打开。
+- 未做：「应用程序」里仍是 0.1.3，没装 0.1.5。
 
 ## 2026-12-15 · 撤下 Windows 安装包
 
