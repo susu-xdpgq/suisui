@@ -1,6 +1,7 @@
 import { describeDate, getReminderDate, LUNAR_MONTHS, nextOccurrence, parseLocalDate } from '../shared/calendar';
 import { useState, type FormEvent } from 'react';
-import type { ImportantEvent, Person, Tone } from '../shared/types';
+import { isReminded } from '../shared/receipts';
+import type { ImportantEvent, Person, ReminderReceipts, Tone } from '../shared/types';
 import { dayOptions, draftProblem, hasDate, monthOptions, normalizeReminder, titleForKind, UNSET, withCalendar, withMonth } from './event-form';
 import { Icon } from './icons';
 import { Avatar, dateText, errorMessage, Modal } from './ui';
@@ -13,7 +14,7 @@ export const newEvent = (): ImportantEvent => ({
 
 const tones: { value: Tone; name: string }[] = [{ value: 'sage', name: '鼠尾草绿' }, { value: 'rose', name: '蔷薇粉' }, { value: 'sand', name: '暖沙色' }, { value: 'blue', name: '雾蓝色' }, { value: 'lavender', name: '浅紫色' }];
 
-function ReminderPreview({ event, onOverride }: {event: ImportantEvent; onOverride: (date?: string) => void}) {
+function ReminderPreview({ event, receipts, onOverride }: {event: ImportantEvent; receipts?: ReminderReceipts; onOverride: (date?: string) => void}) {
   const now = new Date();
   if (!hasDate(event)) return <p className="field-help">选好月和日后，这里会显示下次提醒时间。</p>;
   try {
@@ -22,7 +23,10 @@ function ReminderPreview({ event, onOverride }: {event: ImportantEvent; onOverri
     const trigger = getReminderDate(event, occurrence);
     const label = (date: Date) => `${dateText(date, date.getFullYear() !== now.getFullYear())} ${date.toTimeString().slice(0, 5)}`;
     const overridden = event.sameDayOverrideDate === occurrence.date;
-    if (trigger > now) return <div className="date-rules"><p>下次提醒　{label(trigger)}</p>{overridden && <button type="button" className="text-button" onClick={() => onOverride()}>取消本次当天提醒</button>}</div>;
+    // A calendar rings on its own; only this app's notifications are limited to one per year.
+    const sent = (candidate: ImportantEvent, day = occurrence) => event.reminder.channel === 'system' && isReminded(candidate, day, receipts);
+    const reminded = sent(event);
+    if (trigger > now && !reminded) return <div className="date-rules"><p>下次提醒　{label(trigger)}</p>{overridden && <button type="button" className="text-button" onClick={() => onOverride()}>取消本次当天提醒</button>}</div>;
     let following = occurrence;
     let nextTime: Date | undefined;
     while (!nextTime) {
@@ -32,15 +36,16 @@ function ReminderPreview({ event, onOverride }: {event: ImportantEvent; onOverri
       if (!later) break;
       following = later;
       const time = getReminderDate(event, later);
-      if (time > now) nextTime = time;
+      if (time > now && !sent(event, later)) nextTime = time;
     }
-    const sameDay = getReminderDate({...event, sameDayOverrideDate: occurrence.date}, occurrence);
-    return <div className="date-rules"><p>本次提醒时间已过（{label(trigger)}）。{nextTime && '下次提醒　' + label(nextTime)}</p>
-      {sameDay > now && <button type="button" className="text-button" onClick={() => onOverride(occurrence.date)}>仅这次改为当天 {event.reminder.time} 提醒</button>}</div>;
+    const sameDayEvent = {...event, sameDayOverrideDate: occurrence.date};
+    const sameDay = getReminderDate(sameDayEvent, occurrence);
+    return <div className="date-rules"><p>{reminded ? '这次的提醒已经发出，改时间也不会再发。' : `本次提醒时间已过（${label(trigger)}）。`}</p>{nextTime && <p>下次提醒　{label(nextTime)}</p>}
+      {sameDay > now && !sent(sameDayEvent) && <button type="button" className="text-button" onClick={() => onOverride(occurrence.date)}>{reminded ? `当天 ${event.reminder.time} 再提醒一次` : `仅这次改为当天 ${event.reminder.time} 提醒`}</button>}</div>;
   } catch { return <p className="field-help">请填写有效日期和时间后查看下次提醒。</p>; }
 }
 
-export function PersonEditor({ person, eventId, preview = false, onClose, onSave, onDelete }: { person: Person | null; eventId?: string; preview?: boolean; onClose: () => void; onSave: (person: Person) => Promise<void>; onDelete: (personId: string) => Promise<void> }) {
+export function PersonEditor({ person, eventId, receipts, preview = false, onClose, onSave, onDelete }: { person: Person | null; eventId?: string; receipts?: Record<string, ReminderReceipts>; preview?: boolean; onClose: () => void; onSave: (person: Person) => Promise<void>; onDelete: (personId: string) => Promise<void> }) {
   const [draft, setDraft] = useState<Person>(() => person ? structuredClone(person) : { id: crypto.randomUUID(), name: '', relationship: '', notes: '', tone: 'sage', events: [newEvent()] });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -96,9 +101,9 @@ export function PersonEditor({ person, eventId, preview = false, onClose, onSave
             <div className="reminder-heading"><h4><Icon name="bell" size={16}/>提醒我</h4><label className="toggle"><input aria-label={`开启${event.title || '日子'}提醒`} type="checkbox" checked={event.reminder.enabled} onChange={e => eventUpdate(event.id, { reminder: { ...event.reminder, enabled: e.target.checked } })}/><span/></label></div>
             {event.reminder.enabled ? <>
               <div className="channel-options" role="group" aria-label="提醒方式"><button type="button" className={event.reminder.channel === 'system' ? 'selected' : ''} aria-pressed={event.reminder.channel === 'system'} onClick={() => eventUpdate(event.id, { reminder: { ...event.reminder, channel: 'system' } })}><span className="radio-dot"/><span className="channel-text"><strong>系统通知</strong><small>应用在后台时提醒</small></span></button><button type="button" className={event.reminder.channel === 'calendar' ? 'selected' : ''} aria-pressed={event.reminder.channel === 'calendar'} onClick={() => eventUpdate(event.id, { reminder: { ...event.reminder, channel: 'calendar' } })}><span className="radio-dot"/><span className="channel-text"><strong>添加到日历</strong><small>导入后由日历提醒</small></span></button></div>
-              <div className="form-grid"><label className="field"><span>提前多久</span><select value={customReminderIds.has(event.id) ? 'custom' : String(event.reminder.daysBefore)} onChange={e => { const isCustom = e.target.value === 'custom'; setCustomReminderIds(current => { const next = new Set(current); if (isCustom) next.add(event.id); else next.delete(event.id); return next; }); eventUpdate(event.id, { reminder: { ...event.reminder, daysBefore: isCustom ? 3 : Number(e.target.value) } }); }}><option value="7">提前 7 天</option><option value="15">提前 15 天</option><option value="0">当天</option><option value="custom">自定义天数</option></select></label><label className="field"><span>提醒时间</span><input type="time" value={event.reminder.time} onChange={e => eventUpdate(event.id, { reminder: { ...event.reminder, time: e.target.value } })} required/></label></div>
-              {customReminderIds.has(event.id) && <label className="field"><span>提前天数 <small>0–365 天</small></span><input type="number" min={0} max={365} step={1} value={Number.isNaN(event.reminder.daysBefore) ? '' : event.reminder.daysBefore} onChange={e => eventUpdate(event.id, { reminder: { ...event.reminder, daysBefore: e.target.value === '' ? Number.NaN : Number(e.target.value) } })} required/></label>}
-              <ReminderPreview event={event} onOverride={date => eventUpdate(event.id, {sameDayOverrideDate: date})}/>
+              <div className="form-grid"><label className="field"><span>提前多久</span><select value={customReminderIds.has(event.id) ? 'custom' : String(event.reminder.daysBefore)} onChange={e => { const isCustom = e.target.value === 'custom'; setCustomReminderIds(current => { const next = new Set(current); if (isCustom) next.add(event.id); else next.delete(event.id); return next; }); eventUpdate(event.id, { reminder: { ...event.reminder, daysBefore: isCustom ? 3 : Number(e.target.value) }, sameDayOverrideDate: undefined }); }}><option value="7">提前 7 天</option><option value="15">提前 15 天</option><option value="0">当天</option><option value="custom">自定义天数</option></select></label><label className="field"><span>提醒时间</span><input type="time" value={event.reminder.time} onChange={e => eventUpdate(event.id, { reminder: { ...event.reminder, time: e.target.value } })} required/></label></div>
+              {customReminderIds.has(event.id) && <label className="field"><span>提前天数 <small>0–365 天</small></span><input type="number" min={0} max={365} step={1} value={Number.isNaN(event.reminder.daysBefore) ? '' : event.reminder.daysBefore} onChange={e => eventUpdate(event.id, { reminder: { ...event.reminder, daysBefore: e.target.value === '' ? Number.NaN : Number(e.target.value) }, sameDayOverrideDate: undefined })} required/></label>}
+              <ReminderPreview event={event} receipts={receipts?.[event.id]} onOverride={date => eventUpdate(event.id, {sameDayOverrideDate: date})}/>
               <p className="field-help">{event.reminder.channel === 'system' ? '按电脑本地时间提醒一次。完全退出应用后，不会继续提醒。' : '保存后，点击日子旁的日历按钮导出文件；仍需在日历中确认导入。'}</p>
             </> : <p className="field-help">只记住这个日子，不发送系统通知，也不生成日历提醒。</p>}
             {event.calendarExport && <div className="notice amber"><Icon name="info" size={16}/><p>这个日子曾导出至 {event.calendarExport.throughYear} 年。修改日期、切换方式或关闭提醒，都不会自动修改日历里的旧日程，请在日历中检查。</p></div>}

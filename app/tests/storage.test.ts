@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { DataStore, emptyData } from '../src/main/storage';
+import { receiptTime } from '../src/shared/receipts';
 import type { AppData, Person } from '../src/shared/types';
 
 const testRoot = fileURLToPath(new URL('../../scratch/test-data/', import.meta.url));
@@ -49,7 +50,7 @@ describe('local data durability', () => {
     await restarted.initialize();
     expect(restarted.snapshot()).toEqual(store.snapshot());
     expect(restarted.snapshot().people[0].events[0].calendarExport).toMatchObject({ throughYear: 2035 });
-    expect(restarted.snapshot().notificationHistory).toEqual({ [receipt]: sentAt.toISOString() });
+    expect(restarted.snapshot().notificationHistory).toEqual({ [receipt]: receiptTime(sentAt) });
   });
 
   it('serializes concurrent people saves and receipts without losing either', async () => {
@@ -62,7 +63,7 @@ describe('local data durability', () => {
       const key = i.toString(16).padStart(64, '0');
       const at = new Date(sentAt.getTime() + i * 1000);
       pending.push(store.savePeople(people), store.markNotified(key, at));
-      expectedHistory[key] = at.toISOString();
+      expectedHistory[key] = receiptTime(at);
     }
     await Promise.all(pending);
     expect(store.snapshot().people[0].notes).toBe('虚构修改 12');
@@ -105,8 +106,8 @@ describe('local data durability', () => {
     await Promise.all([save, mark, imported]);
     const backups = (await readdir(store.directory)).filter(name => name.startsWith('before-import-'));
     expect(backups).toHaveLength(1);
-    expect(await readJSON(join(store.directory, backups[0]))).toEqual({ schemaVersion: 1, people: updated, notificationHistory: { [receipt]: sentAt.toISOString() } });
-    expect(store.snapshot()).toEqual({ schemaVersion: 1, people: incoming, notificationHistory: { [receipt]: sentAt.toISOString() } });
+    expect(await readJSON(join(store.directory, backups[0]))).toEqual({ schemaVersion: 1, people: updated, notificationHistory: { [receipt]: receiptTime(sentAt) } });
+    expect(store.snapshot()).toEqual({ schemaVersion: 1, people: incoming, notificationHistory: { [receipt]: receiptTime(sentAt) } });
     const restarted = new DataStore(store.directory);
     await restarted.initialize();
     expect(restarted.snapshot()).toEqual(store.snapshot());

@@ -4,7 +4,8 @@
 
 应用名「岁岁」（原暂名「重要日子」），当前试用版是 v0.1.5，两个 Mac 安装包在 `app/release/v0.1.5/` 的 `arm64/`、`intel/` 里；GitHub 的 [Releases](https://github.com/susu-xdpgq/suisui/releases)（标为预发布）只放两个 Mac 包。Windows 包 2026-12-15 经用户同意从 v0.1.3 和 v0.1.4 撤下，本地保留在对应版本的 `windows/` 里，恢复条件见 [路线图](roadmap.md)。v0.1.3、v0.1.4 的发布页和产物保留。v0.1.1 的三平台产物还在 `app/release/v0.1.1/`。改动和验证见 [进度](progress.md)。
 
-- v0.1.5 相对 v0.1.4：系统通知带上 TA 的喜好，README 和 spec 重写。Outlook 丢提醒等待修问题见 [进度](progress.md) 2026-12-15。
+- v0.1.5 相对 v0.1.4：系统通知带上 TA 的喜好，README 和 spec 重写。
+- 工作区里有 v0.1.5 之后的改动，还没提交和打包：修好了 Outlook 丢提醒、改成当天提醒不生效、错过的提醒没提示、日历带出生年份四个问题，见 [进度](progress.md) 2026-12-15。README 里关于 Outlook 的说法已按新版写，要和新版本一起推送。
 - 验证 Mac 通知不能只看 Electron 的 `show` 事件：系统没授权时它也会触发。要亲眼看到横幅，或查系统日志里的 `Presenting … as banner`。
 - v0.1.4 相对 v0.1.3 只把 Mac 安装窗口照「拾影」改成带箭头和中文说明的样子，2026-12-06 经用户同意推送并发布。背景图由 `app/scripts/make-dmg-background.swift` 生成。
 
@@ -52,4 +53,4 @@
 - 没有访问用户日历；未来日历实测需获授权后仅添加虚构测试日程，清理/删除也须遵守授权边界。
 - `scratch/test-data/` 与 `scratch/desktop-tests/` 的测试资料保留供复查，不提交、不擅自删除。隔离测试模式不发送真实通知。
 
-最近更新：2026-12-15（通知带喜好、README 重写、撤下 Windows 包、v0.1.5）。
+最近更新：2026-12-15（v0.1.5 之后修四个提醒问题）。

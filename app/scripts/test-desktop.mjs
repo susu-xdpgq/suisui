@@ -105,6 +105,12 @@ try{
   await page.getByPlaceholder('怎么称呼 TA').fill('临近生日测试');
   await page.getByRole('combobox',{name:'月',exact:true}).selectOption(String(tomorrow.getMonth()+1));
   await page.getByRole('combobox',{name:'日',exact:true}).selectOption(String(tomorrow.getDate()));
+  await page.getByRole('button',{name:'保存资料',exact:true}).click();
+  await page.getByRole('dialog').waitFor({state:'hidden'});
+  // The seven-day reminder for tomorrow can no longer be sent: the home page says so until the person picks the day itself.
+  await page.getByText('提醒时间已过，没有发出').waitFor();
+  await page.screenshot({path:join(run,'missed.png'),animations:'disabled'});
+  await page.getByRole('button',{name:'编辑临近生日测试的生日',exact:true}).click();
   await page.getByRole('button',{name:/仅这次改为当天/}).click();
   await page.getByRole('button',{name:'保存资料',exact:true}).click();
   await page.getByRole('dialog').waitFor({state:'hidden'});
@@ -112,11 +118,13 @@ try{
   const localDate = [tomorrow.getFullYear(),String(tomorrow.getMonth()+1).padStart(2,'0'),String(tomorrow.getDate()).padStart(2,'0')].join('-');
   assert.equal(upcoming.sameDayOverrideDate,localDate);
   assert.equal(upcoming.reminder.daysBefore,7);
+  await page.getByText('系统通知，这次改为当天').waitFor();
+  assert.equal(await page.getByText('提醒时间已过').count(),0);
   // A closed window must keep the process alive with a tray, and can be reopened.
   await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].close());
   assert.equal(await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].isVisible()),false);
   await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].show());
   assert.deepEqual(errors,[]);
-  await writeFile(join(run,'results.json'),JSON.stringify({passed:true,checks:['context isolation','empty state','UI create lunar date','calendar channel','ICS export privacy and alarm','edit notes and multiple dates','custom zero-day reminder','backup export','invalid import retains data','backup restore','relaunch persistence','demo preview','close-to-tray'],pageErrors:errors},null,2));
+  await writeFile(join(run,'results.json'),JSON.stringify({passed:true,checks:['context isolation','empty state','UI create lunar date','calendar channel','ICS export privacy and alarm','edit notes and multiple dates','custom zero-day reminder','backup export','invalid import retains data','backup restore','relaunch persistence','demo preview','missed reminder shown and moved to the day','close-to-tray'],pageErrors:errors},null,2));
   console.log(JSON.stringify({passed:true,run,preview:join(run,'preview.png'),editor:join(run,'editor.png')},null,2));
 }finally{if(app)await app.close();}

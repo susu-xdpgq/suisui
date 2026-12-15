@@ -3,6 +3,7 @@ import { preserveDeliveredYears } from './scheduler';
 import { dirname, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import type { AppData } from '../shared/types';
+import { receiptTime } from '../shared/receipts';
 import { parseBackup, validatePeople } from '../shared/validation';
 
 export function emptyData(): AppData { return {schemaVersion:1,people:[],notificationHistory:{}}; }
@@ -57,7 +58,7 @@ export class DataStore {
   }
   markNotified(key:string,at:Date):Promise<AppData> {
     return this.mutate(current=>{
-      current.notificationHistory[key]=at.toISOString();
+      current.notificationHistory[key]=receiptTime(at);
       const entries=Object.entries(current.notificationHistory);
       if(entries.length>30000) current.notificationHistory=Object.fromEntries(entries.slice(-30000));
       return current;

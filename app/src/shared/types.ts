@@ -36,6 +36,8 @@ export interface Occurrence {
   adjusted: boolean;
   adjustmentNote?: string;
 }
+/** Lunar or solar year of an event → when its latest reminder was handed to the system. */
+export type ReminderReceipts = Record<number, string>;
 export interface AppInfo {
   version: string;
   platform: string;
@@ -43,6 +45,9 @@ export interface AppInfo {
   notificationSupported: boolean;
   testMode: boolean;
   reminderError?: string;
+  receipts: Record<string, ReminderReceipts>;
+  /** Events whose next day is still ahead but whose reminder time passed without a notification. */
+  missed: string[];
 }
 export interface FileResult {
   status: 'saved' | 'cancelled';

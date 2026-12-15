@@ -1,5 +1,5 @@
 import { describeDate, formatLocalDate, getOccurrences, getReminderDate, parseLocalDate } from './calendar';
-import type { ImportantEvent, Person } from './types';
+import type { ImportantEvent, Occurrence, Person } from './types';
 
 function escapeText(value: string): string {
   return value.replace(/\\/g, '\\\\').replace(/\r\n|\r|\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,');
@@ -29,6 +29,15 @@ function utcTimestamp(date: Date): string {
   return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
 }
 
+/**
+ * Minutes from the all-day event's start (local midnight), because Outlook drops alarms given as an absolute time.
+ * Real elapsed minutes, not days × 1440: a day can have 23 or 25 hours where clocks change.
+ */
+function alarmOffset(event: ImportantEvent, occurrence: Occurrence): string {
+  const minutes = Math.round((getReminderDate(event, occurrence).getTime() - parseLocalDate(occurrence.date).getTime()) / 60_000);
+  return `${minutes < 0 ? '-' : ''}PT${Math.abs(minutes)}M`;
+}
+
 /** A one-time, privacy-minimizing snapshot. Stable UIDs do not guarantee client-side deduplication. */
 export function buildCalendar(person: Person, event: ImportantEvent, now = new Date(), years = 10): {
   content: string; throughYear: number; eventCount: number;
@@ -36,16 +45,15 @@ export function buildCalendar(person: Person, event: ImportantEvent, now = new D
   const occurrences = getOccurrences(event, now, years);
   if (!occurrences.length) throw new Error('所选范围内没有可导出的日期；请检查闰月规则及 1900–2100 年支持范围');
   const title = `${person.name} · ${event.title}`;
-  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Important Days//Desktop 1.0//ZH-CN', 'CALSCALE:GREGORIAN'];
   for (const occurrence of occurrences) {
     const end = parseLocalDate(occurrence.date);
     end.setDate(end.getDate() + 1);
     const description = [
-      describeDate(event),
+      describeDate({ ...event, year: undefined }),
       occurrence.adjustmentNote,
       '这是一次性导出；应用内修改不会自动更新此日程。',
-      event.reminder.enabled ? `提醒时刻按导出电脑的 ${timeZone} 时区固定；请在日历中核对通知。` : '未设置提醒。',
+      event.reminder.enabled ? '请在日历中核对提醒时间。' : '未设置提醒。',
     ].filter(Boolean).join('\n');
     lines.push(
       'BEGIN:VEVENT',
@@ -58,9 +66,7 @@ export function buildCalendar(person: Person, event: ImportantEvent, now = new D
       'TRANSP:TRANSPARENT',
     );
     if (event.reminder.enabled) {
-      // Absolute UTC is valid with DATE events and retains the chosen local clock time.
-      lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escapeText(title)}`,
-        `TRIGGER;VALUE=DATE-TIME:${utcTimestamp(getReminderDate(event, occurrence))}`, 'END:VALARM');
+      lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escapeText(title)}`, `TRIGGER:${alarmOffset(event, occurrence)}`, 'END:VALARM');
     }
     lines.push('END:VEVENT');
   }

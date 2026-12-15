@@ -131,6 +131,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 .event-line1{display:flex;align-items:baseline;gap:8px;min-width:0}
 .event-line1 strong{font-size:16px;font-weight:600;white-space:nowrap}
 .event-line1>span{font-size:13px;color:var(--ink-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.event-line1>.missed{flex-shrink:0;color:var(--ink-3)}
 .event-line2{display:block;font-size:13px;color:var(--ink-3);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .days-left{text-align:right;font-size:14px;font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .days-left.soon{color:var(--warm)}

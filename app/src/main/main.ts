@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { extname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DataStore, MAX_DATA_BYTES, writeAtomic } from './storage';
-import { dueNotifications, type DueNotification } from './scheduler';
+import { dueNotifications, reminderStatus, RETRY_WINDOW_MS, type DueNotification } from './scheduler';
 import { buildCalendar } from '../shared/ics';
 import { formatLocalDate } from '../shared/calendar';
 import { noticeText } from '../shared/notice';
@@ -100,7 +100,7 @@ function registerIPC(){
   });
   handle('data:get',()=>store.snapshot());
   handle('data:save-people',async input=>store.savePeople(input));
-  handle('app:info',()=>({version:app.getVersion(),platform:process.platform,dataPath:store.directory,notificationSupported:Notification.isSupported(),testMode,reminderError}));
+  handle('app:info',()=>({version:app.getVersion(),platform:process.platform,dataPath:store.directory,notificationSupported:Notification.isSupported(),testMode,reminderError,...reminderStatus(store.snapshot(),new Date())}));
   handle('calendar:export',async(personId:unknown,eventId:unknown)=>{
     if(typeof personId!=='string'||typeof eventId!=='string')throw new Error('请选择要导出的日子。');
     const person=store.snapshot().people.find(p=>p.id===personId);
@@ -160,7 +160,8 @@ function dispatch(item: DueNotification, now: Date) {
   const accepted = async () => {
     // Any delivered reminder proves notifications work again, whichever reminder failed earlier.
     reminderError = undefined;
-    try { await store.markNotified(key, new Date()); }
+    // Once the receipt is saved it alone decides; the attempt must not block a reminder the person then asks for.
+    try { await store.markNotified(key, new Date()); attempted.delete(key); }
     catch { reminderError = '系统已接收通知，但发送记录未能保存。'; }
     finally { pending.delete(key); }
   };
@@ -186,7 +187,7 @@ function checkReminders() {
   lastCheck = now;
   try {
     for (const [key, attempt] of attempted) {
-      if (now.getTime() - attempt.trigger > 90_000) { attempted.delete(key); pending.delete(key); }
+      if (now.getTime() - attempt.trigger > RETRY_WINDOW_MS) { attempted.delete(key); pending.delete(key); }
     }
     const start = attempted.size ? sessionStart : previous;
     const due = dueNotifications(store.snapshot(), now, start);

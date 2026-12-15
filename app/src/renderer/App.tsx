@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { AppData, AppInfo, ImportantEvent, Occurrence, Person } from '../shared/types';
-import { describeDate, formatLocalDate, getOccurrences, LUNAR_DAYS, LUNAR_MONTHS, nextOccurrence } from '../shared/calendar';
+import type { AppData, AppInfo, ImportantEvent, Occurrence, Person, ReminderReceipts } from '../shared/types';
+import { describeDate, formatLocalDate, getOccurrences, getReminderDate, LUNAR_DAYS, LUNAR_MONTHS, nextOccurrence, parseLocalDate } from '../shared/calendar';
 import { firstLine } from '../shared/notice';
+import { isReminded } from '../shared/receipts';
 import brandMark from '../../../design/assets/app-icon/sprite-16.png';
 import { Icon, type IconName } from './icons';
 import { PersonEditor, newEvent } from './PersonEditor';
@@ -37,9 +38,15 @@ function eventMeta({ event, occurrence }: Entry) {
   return [event.title, occurrence.age !== undefined ? `${occurrence.age}${event.kind === 'birthday' ? ' 岁' : ' 周年'}` : '', event.calendar === 'lunar' ? lunarText(event) : ''].filter(Boolean).join(' · ');
 }
 
-function reminderText(event: ImportantEvent) {
-  if (!event.reminder.enabled) return '不提醒';
-  return `${event.reminder.channel === 'calendar' ? '添加到日历' : '系统通知'}，${event.reminder.daysBefore ? `提前 ${event.reminder.daysBefore} 天` : '当天'}`;
+function leadText({ event, occurrence }: Entry) {
+  if (!event.reminder.daysBefore) return '当天';
+  return event.sameDayOverrideDate === occurrence.date ? '这次改为当天' : `提前 ${event.reminder.daysBefore} 天`;
+}
+
+function reminderText(entry: Entry, missed: boolean, receipts?: ReminderReceipts) {
+  if (!entry.event.reminder.enabled) return '不提醒';
+  if (entry.event.reminder.channel === 'calendar') return `添加到日历，${leadText(entry)}`;
+  return `系统通知，${missed ? '提醒时间已过，没有发出' : isReminded(entry.event, entry.occurrence, receipts) ? '这次已经提醒过' : leadText(entry)}`;
 }
 
 function Adjusted({ occurrence }: { occurrence: Occurrence }) {
@@ -59,7 +66,7 @@ export function App() {
   const data = examples ? {...EMPTY_DATA, people: examples} : storedData;
   const [info, setInfo] = useState<AppInfo | null>(null);
   const [infoRefreshError, setInfoRefreshError] = useState('');
-  const refreshingInfo = useRef(false);
+  const infoRequest = useRef(0);
   const [page, setPage] = useState<Page>('upcoming');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -74,11 +81,11 @@ export function App() {
   const tell = useCallback((text: string, error = false) => setToast({ text, error }), []);
 
   const refreshInfo = useCallback(async () => {
-    if (!window.importantDays || refreshingInfo.current) return;
-    refreshingInfo.current = true;
-    try { setInfo(await window.importantDays.getInfo()); setInfoRefreshError(''); }
-    catch { setInfoRefreshError('暂时无法更新提醒状态，请稍后重新打开设置查看。'); }
-    finally { refreshingInfo.current = false; }
+    if (!window.importantDays) return;
+    // Only the latest answer counts, so a slow earlier one cannot hide what was just saved.
+    const request = ++infoRequest.current;
+    try { const latest = await window.importantDays.getInfo(); if (request !== infoRequest.current) return; setInfo(latest); setInfoRefreshError(''); }
+    catch { if (request === infoRequest.current) setInfoRefreshError('暂时无法更新提醒状态，请稍后重新打开设置查看。'); }
   }, []);
 
   const load = useCallback(async () => {
@@ -126,7 +133,7 @@ export function App() {
   const savePerson = async (person: Person) => {
     const people = data.people.some(existing => existing.id === person.id) ? data.people.map(existing => existing.id === person.id ? person : existing) : [...data.people, person];
     const saved = await window.importantDays.savePeople(people);
-    setData(saved); setEditor(undefined); tell('已保存。');
+    setData(saved); setEditor(undefined); tell('已保存。'); void refreshInfo();
   };
   const removePerson = async (personId: string) => {
     setData(await window.importantDays.savePeople(data.people.filter(person => person.id !== personId)));
@@ -134,6 +141,7 @@ export function App() {
   };
   const loadExamples = () => { setExamples(makeExamples()); };
   function editPerson(person: Person | null, id?: string) {
+    void refreshInfo();
     setEventId(id);
     setEditor(person);
   }
@@ -157,7 +165,7 @@ export function App() {
         if (result.status === 'saved') { setCalendarFile(result.path || ''); setData(await window.importantDays.getState()); tell(`日历文件已导出${result.throughYear ? `，覆盖至 ${result.throughYear} 年` : ''}。请打开文件后确认添加。`); setConfirmation(null); }
       } else {
         const result = await window.importantDays.importBackup();
-        if (result.status === 'imported' && result.data) { setData(result.data); setQuery(''); setRelationship('全部'); tell('备份已恢复，恢复前的资料已由应用保留备份。'); setConfirmation(null); }
+        if (result.status === 'imported' && result.data) { setData(result.data); void refreshInfo(); setQuery(''); setRelationship('全部'); tell('备份已恢复，恢复前的资料已由应用保留备份。'); setConfirmation(null); }
       }
     } catch (error) { setDialogError(errorMessage(error)); }
     finally { setBusy(false); }
@@ -179,6 +187,9 @@ export function App() {
     return <span className="channel-slot" title={label}><Icon name={event.reminder.channel === 'calendar' ? 'calendar' : 'bell'} size={18}/><span className="sr-only">{label}</span></span>;
   };
 
+  /** Passed without a notification: said once, quietly, where the day is listed. */
+  const isMissed = (entry: Entry) => !examples && !!info?.missed.includes(entry.event.id);
+
   const eventRow = (entry: Entry) => {
     const date = new Date(`${entry.occurrence.date}T12:00:00`);
     const summary = firstLine(entry.person.notes) || entry.person.relationship;
@@ -186,7 +197,7 @@ export function App() {
       <button className="event-main" onClick={() => editPerson(entry.person, entry.event.id)} aria-label={`编辑${entry.person.name}的${entry.event.title}`}>
         <span className="date-block"><b>{date.getDate()}</b><small>{date.toLocaleDateString('zh-CN', { weekday: 'short' })}</small></span>
         <Avatar person={entry.person} size="sm"/>
-        <span className="event-text"><span className="event-line1"><strong>{entry.person.name}</strong><span>{eventMeta(entry)}<Adjusted occurrence={entry.occurrence}/></span></span>{summary && <span className="event-line2">{summary}</span>}</span>
+        <span className="event-text"><span className="event-line1"><strong>{entry.person.name}</strong><span>{eventMeta(entry)}<Adjusted occurrence={entry.occurrence}/></span>{isMissed(entry) && <span className="missed" title="点开可以改为当天提醒">提醒时间已过</span>}</span>{summary && <span className="event-line2">{summary}</span>}</span>
         <span className={`days-left${entry.occurrence.daysUntil <= SOON_DAYS ? ' soon' : ''}`}>{entry.occurrence.daysUntil === 0 ? '今天' : `${entry.occurrence.daysUntil} 天`}</span>
       </button>
       {channelAction(entry)}
@@ -197,7 +208,7 @@ export function App() {
     {featured && <article className={`next-card${featured.occurrence.daysUntil <= SOON_DAYS ? ' soon' : ''}`}>
       <button className="next-main" onClick={() => editPerson(featured.person, featured.event.id)} aria-label={`编辑${featured.person.name}的${featured.event.title}`}>
         <span className="next-count">{featured.occurrence.daysUntil === 0 ? <b className="today">今天</b> : <><b>{featured.occurrence.daysUntil}</b><small>天后</small></>}</span>
-        <span className="next-who"><Avatar person={featured.person}/><span><span className="next-name">{featured.person.name}<span>{eventMeta(featured)}</span></span><span className="next-detail"><DateLabel date={featured.occurrence.date}/> · {reminderText(featured.event)}<Adjusted occurrence={featured.occurrence}/></span></span></span>
+        <span className="next-who"><Avatar person={featured.person}/><span><span className="next-name">{featured.person.name}<span>{eventMeta(featured)}</span></span><span className="next-detail"><DateLabel date={featured.occurrence.date}/> · {reminderText(featured, isMissed(featured), info?.receipts[featured.event.id])}<Adjusted occurrence={featured.occurrence}/></span></span></span>
         <span className="next-likes"><small>TA 的喜好</small><span>{featured.person.notes.trim() || '还没记下 TA 的喜好'}</span></span>
       </button>
       {channelAction(featured)}
@@ -261,9 +272,9 @@ export function App() {
         : loadError ? <div className="center-state error-state"><Icon name="info" size={28}/><h3>暂时没能读到资料</h3><p>{loadError}</p><button className="button secondary" onClick={() => void load()}>重新读取</button></div>
         : page === 'settings' ? settings : !hasPeople ? empty : page === 'upcoming' ? upcoming : people}
     </div></main>
-    {editor !== undefined && <PersonEditor key={editor?.id || 'new-person'} person={editor} eventId={eventId} preview={!!examples} onClose={() => setEditor(undefined)} onSave={savePerson} onDelete={removePerson}/>}
+    {editor !== undefined && <PersonEditor key={editor?.id || 'new-person'} person={editor} eventId={eventId} receipts={info?.receipts} preview={!!examples} onClose={() => setEditor(undefined)} onSave={savePerson} onDelete={removePerson}/>}
     {confirmation && <Modal title={confirmation.type === 'calendar' ? '把这个日子交给日历' : '从备份恢复资料'} onClose={() => setConfirmation(null)} busy={busy} footer={<><button className="button quiet" onClick={() => setConfirmation(null)} disabled={busy}>取消</button><button className="button primary" disabled={busy} onClick={() => void confirmAction()}><Icon name={confirmation.type === 'calendar' ? 'download' : 'upload'} size={17}/>{busy ? '请稍候…' : confirmation.type === 'calendar' ? '导出 .ics 文件' : '选择备份文件'}</button></>}>
-      {confirmation.type === 'calendar' ? <><div className="export-person"><Avatar person={confirmation.entry.person}/><div><strong>{confirmation.entry.person.name} · {confirmation.entry.event.title}</strong><p>{describeDate(confirmation.entry.event)} · {confirmation.entry.event.reminder.daysBefore ? `提前 ${confirmation.entry.event.reminder.daysBefore} 天` : '当天'} {confirmation.entry.event.reminder.time} 提醒</p></div></div><ol className="export-steps"><li>保存日历文件，再打开它。</li><li>在你常用的日历中确认添加；想在手机提醒，选择手机也在同步的账户。</li><li>检查提醒时间是否被日历保留。之后就可以退出本应用。</li></ol><div className={`notice ${confirmation.entry.event.calendarExport ? 'amber' : ''}`}><Icon name="info" size={18}/><p>{confirmation.entry.event.calendarExport ? `这个日子已经导出过（至 ${confirmation.entry.event.calendarExport.throughYear} 年）。再次导入可能产生重复，请先检查日历里的旧日程。` : '这是一次性导出。以后修改应用里的资料，不会自动更新已添加的日程。'}</p></div><p className="field-help">导出未来约 10 年的具体日期，范围以导出结果为准。喜好和备注留在这里，不写入日历文件。</p></> : <><p className="dialog-copy">恢复会用备份中的亲友资料替换当前列表。应用会先检查文件，并保留一份恢复前的本机备份；文件无效时不会覆盖当前资料。</p><div className="notice"><Icon name="shield" size={18}/><p>请选择由「岁岁」或旧版「重要日子」导出的 JSON 备份。恢复不会更改已经添加到外部日历的日程。</p></div></>}
+      {confirmation.type === 'calendar' ? <><div className="export-person"><Avatar person={confirmation.entry.person}/><div><strong>{confirmation.entry.person.name} · {confirmation.entry.event.title}</strong><p>{describeDate({ ...confirmation.entry.event, year: undefined })} · {leadText(confirmation.entry)} {confirmation.entry.event.reminder.time} 提醒</p></div></div><ol className="export-steps"><li>保存日历文件，再打开它。</li><li>在你常用的日历中确认添加；想在手机提醒，选择手机也在同步的账户。</li><li>检查提醒时间是否被日历保留。之后就可以退出本应用。{getReminderDate(confirmation.entry.event, confirmation.entry.occurrence) > parseLocalDate(confirmation.entry.occurrence.date) && 'Outlook 会把「当天」的提醒改到前一天响；用 Outlook 的话，请先改成提前 1 天再导出。'}</li></ol><div className={`notice ${confirmation.entry.event.calendarExport ? 'amber' : ''}`}><Icon name="info" size={18}/><p>{confirmation.entry.event.calendarExport ? `这个日子已经导出过（至 ${confirmation.entry.event.calendarExport.throughYear} 年）。再次导入可能产生重复，请先检查日历里的旧日程。` : '这是一次性导出。以后修改应用里的资料，不会自动更新已添加的日程。'}</p></div><p className="field-help">导出未来约 10 年的具体日期，范围以导出结果为准。喜好、备注和填写的年份留在这里，不写入日历文件。</p></> : <><p className="dialog-copy">恢复会用备份中的亲友资料替换当前列表。应用会先检查文件，并保留一份恢复前的本机备份；文件无效时不会覆盖当前资料。</p><div className="notice"><Icon name="shield" size={18}/><p>请选择由「岁岁」或旧版「重要日子」导出的 JSON 备份。恢复不会更改已经添加到外部日历的日程。</p></div></>}
       {dialogError && <div className="notice error" role="alert"><Icon name="info" size={18}/><p>{dialogError}</p></div>}
     </Modal>}
     {toast && <div className={`toast ${toast.error ? 'error' : ''}`} role={toast.error ? 'alert' : 'status'}><Icon name={toast.error ? 'info' : 'check'} size={18}/><span>{toast.text}</span><button className="icon-button" aria-label="关闭提示" onClick={() => setToast(null)}><Icon name="close" size={15}/></button></div>}

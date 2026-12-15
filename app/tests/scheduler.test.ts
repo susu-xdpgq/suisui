@@ -1,6 +1,8 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { dueNotifications, notificationKey } from '../src/main/scheduler';
+import { dueNotifications, notificationKey, preserveDeliveredYears, reminderStatus } from '../src/main/scheduler';
 import { getOccurrences } from '../src/shared/calendar';
+import { isReminded, receiptTime } from '../src/shared/receipts';
 import type { AppData, ImportantEvent, Person } from '../src/shared/types';
 
 const event: ImportantEvent = {
@@ -100,6 +102,87 @@ describe('quiet one-time system reminders', () => {
   });
 });
 
+describe('what the window says matches what will happen', () => {
+  const deliver = (data: AppData, at: Date) => {
+    const due = dueNotifications(data, at, new Date(at.getTime() - 15_000));
+    for (const item of due) data.notificationHistory[item.key] = receiptTime(at);
+    return due.length;
+  };
+  const sameDay = (data: AppData) => { data.people[0].events[0].sameDayOverrideDate = '2026-10-22'; return data; };
+
+  it('reminds once more on the day when asked after the early reminder was sent, and never a third time', () => {
+    const data = dataWith();
+    expect(deliver(data, now)).toBe(1);
+    sameDay(data);
+    expect(deliver(data, new Date(2026, 9, 22, 9, 0, 5))).toBe(1);
+    expect(deliver(data, new Date(2026, 9, 22, 9, 0, 8))).toBe(0);
+    data.people[0].events[0].reminder.time = '18:00';
+    expect(deliver(data, new Date(2026, 9, 22, 18, 0, 5))).toBe(0);
+    delete data.people[0].events[0].sameDayOverrideDate;
+    data.people[0].events[0].reminder.daysBefore = 0;
+    expect(deliver(data, new Date(2026, 9, 22, 18, 0, 5))).toBe(0);
+  });
+
+  it('treats a reminder that any earlier version sent on the day as the one for that day', () => {
+    const data = sameDay(dataWith());
+    const sentAt = new Date(2026, 9, 22, 9, 0, 5);
+    data.notificationHistory[notificationKey(person, event, getOccurrences(event, sentAt, 1)[0])] = sentAt.toISOString();
+    data.people[0].events[0].reminder.time = '18:00';
+    expect(reminderStatus(data, new Date(2026, 9, 22, 10)).missed).toEqual([]);
+    expect(deliver(data, new Date(2026, 9, 22, 18, 0, 5))).toBe(0);
+  });
+
+  it('keeps the newest receipt when the app starts again with an old-format receipt still on file', () => {
+    const data = dataWith();
+    const schedule = { personId: person.id, eventId: event.id, calendar: 'solar', month: 10, day: 22, isLeapMonth: false, leapMonthPolicy: 'regular', leapDayPolicy: 'feb28', date: '2026-10-22', daysBefore: 7, time: '09:00' };
+    data.notificationHistory[createHash('sha256').update(JSON.stringify(schedule)).digest('hex')] = now.toISOString();
+    preserveDeliveredYears(data, now);
+    expect(reminderStatus(data, now).receipts[event.id]).toEqual({ 2026: now.toISOString() });
+    const onTheDay = new Date(2026, 9, 22, 9, 0, 5);
+    expect(deliver(sameDay(data), onTheDay)).toBe(1);
+    preserveDeliveredYears(data, onTheDay);
+    expect(reminderStatus(data, onTheDay).receipts[event.id]).toEqual({ 2026: receiptTime(onTheDay) });
+  });
+
+  it('remembers the day a reminder was sent on after the computer moves to another time zone', () => {
+    const original = process.env.TZ;
+    const chosen = { ...event, sameDayOverrideDate: '2026-10-22' };
+    const occurrence = getOccurrences(chosen, new Date(2026, 9, 20), 1)[0];
+    try {
+      process.env.TZ = 'Asia/Shanghai';
+      const dayBefore = receiptTime(new Date(2026, 9, 21, 23, 30));
+      const onTheDay = receiptTime(new Date(2026, 9, 22, 0, 15));
+      expect(dayBefore).toBe('2026-10-21T23:30:00.000+08:00');
+      expect(new Date(dayBefore)).toEqual(new Date(2026, 9, 21, 23, 30));
+      process.env.TZ = 'Asia/Tokyo';
+      expect(isReminded(chosen, occurrence, { 2026: dayBefore })).toBe(false);
+      process.env.TZ = 'America/Los_Angeles';
+      expect(isReminded(chosen, occurrence, { 2026: onTheDay })).toBe(true);
+      expect(receiptTime(new Date(2026, 9, 22, 9))).toBe('2026-10-22T09:00:00.000-07:00');
+    } finally { if (original === undefined) delete process.env.TZ; else process.env.TZ = original; }
+  });
+
+  it('marks a reminder as missed only after its delivery window, until the day is over', () => {
+    const missed = (at: Date, data = dataWith()) => reminderStatus(data, at).missed;
+    expect(missed(new Date(2026, 9, 15, 8))).toEqual([]);
+    expect(missed(new Date(2026, 9, 15, 9, 1))).toEqual([]);
+    expect(missed(new Date(2026, 9, 15, 9, 2))).toEqual([event.id]);
+    expect(missed(new Date(2026, 9, 22, 23, 59))).toEqual([event.id]);
+    expect(missed(new Date(2026, 9, 23, 0, 1))).toEqual([]);
+  });
+
+  it('does not call a reminder missed when it was sent, moved to the day itself, off, or left to a calendar', () => {
+    const later = new Date(2026, 9, 18, 12);
+    const sent = dataWith();
+    deliver(sent, now);
+    expect(reminderStatus(sent, later)).toEqual({ receipts: { [event.id]: { 2026: receiptTime(now) } }, missed: [] });
+    expect(reminderStatus(sameDay(dataWith()), later).missed).toEqual([]);
+    expect(reminderStatus(sameDay(dataWith()), new Date(2026, 9, 22, 12)).missed).toEqual([event.id]);
+    expect(reminderStatus(dataWith([{ ...event, reminder: { ...event.reminder, enabled: false } }]), later).missed).toEqual([]);
+    expect(reminderStatus(dataWith([{ ...event, reminder: { ...event.reminder, channel: 'calendar' } }]), later).missed).toEqual([]);
+  });
+});
+
 it('uses the one-time override for both scheduling and the exported alarm', async () => {
   const { buildCalendar } = await import('../src/shared/ics');
   const { parseBackup } = await import('../src/shared/validation');
@@ -109,8 +192,5 @@ it('uses the one-time override for both scheduling and the exported alarm', asyn
   const due = dueNotifications(data, date, new Date(date.getTime() - 10000));
   expect(due).toHaveLength(1);
   const exported = buildCalendar(person, savedEvent, new Date(2026, 9, 20), 2);
-  const timestamps = [new Date(2026, 9, 22, 9), new Date(2027, 9, 15, 9)];
-  for (const time of timestamps) {
-    expect(exported.content).toContain('TRIGGER;VALUE=DATE-TIME:' + time.toISOString().replace(/[-:]/g, '').replace('.000',''));
-  }
+  expect(exported.content.match(/TRIGGER.*/g)).toEqual(['TRIGGER:PT540M', 'TRIGGER:-PT9540M']);
 });
