@@ -4,7 +4,7 @@
 
 **v0.2.0「一键添加到 Mac 日历」已发布，Mac 上验证过，iPhone 由用户确认能响。** 以后提交、推送、发布仍要先问。安装包在 `app/release/v0.2.0/`，内容、验证和没验证的见 [进度](progress.md) 最上面一条。
 
-- 签名证书 `Suisui Self-Signed` 只在用户这台 Mac 的登录钥匙串里，还没有备份，要提醒用户从「钥匙串访问」导出一份自己保管。丢了的话，用户更新后要重新允许日历权限。
+- 签名证书 `Suisui Self-Signed` 在用户这台 Mac 的登录钥匙串里。2026-12-17 已导出一份带密码的 `.p12` 备份，核对过私钥在里面、密码能打开；但备份也只在这台 Mac 上，没有异地副本，以后有合适的地方再拷一份。证书丢了的话，用户更新后要重新允许日历权限。
 - 真机测日历：`scratch/calendar-real/` 里有启动脚本和检查工具，只动名为「岁岁测试」的日历。应用必须用 `open` 启动，权限才算在岁岁头上。
 - 在 zsh 里查系统日志要写全 `/usr/bin/log`，直接写 `log` 会调到 zsh 自带的命令，什么都查不到。
 
@@ -18,7 +18,7 @@
 - 2026-12-02 的表单小修、12-04 的方向 A 界面改版和改名换图标，都已包含在 v0.1.3 里。这些改动已提交 Git，并推到公开仓库 [susu-xdpgq/suisui](https://github.com/susu-xdpgq/suisui)。
 - 界面规则见 [桌面界面约定](../design/ui/desktop.md)，图标素材和重新生成方法见 [app-icon](../design/assets/app-icon/README.md)，哪些内部标识保留旧名见 [ADR-0003](decisions/0003-rename-suisui.md)。
 - 2026-12-15 已从 v0.2.0 DMG 装到 `/Applications/岁岁.app`（0.1.6 在废纸篓里，叫 `岁岁 0.1.6.app`），资料在 `~/Library/Application Support/岁岁`。以后重新打包要重装一次，装之前先退出正在运行的岁岁。
-- 本机升级到 0.2.0 后，「设置 → 发送测试」已确认弹出 macOS 横幅。现有日子尚待用户确认后写入真实日历，模拟日历添加测试已通过。
+- 本机升级到 0.2.0 后，「设置 → 发送测试」已确认弹出 macOS 横幅。经用户确认，现有日子已添加至 iCloud 的「岁岁」日历，并已在 Mac「日历」中核对。
 - 待验：Intel Mac 和 Windows 实机验证（Intel 包到 v0.1.5 为止只在 Apple 芯片 Mac 上用 Rosetta 跑过桌面测试，v0.1.6 没运行过；Windows 包没运行过，安装、托盘、通知和开始菜单都没看过）；菜单栏托盘图标的目视确认，本机菜单栏太满看不到。
 - Windows exe 图标：`win` 配置已从 `signAndEditExecutable: false` 改成 `signExecutable: false`，只跳过签名、照常写资源。electron-builder 26 用纯 JS 的 resedit 改 exe，Mac 上不需要 wine。读 PE 资源核对过：`岁岁.exe` 里有 9 档图标和「岁岁」版本信息（0.1.3、0.1.4 都核对过），但没在 Windows 上看过实际显示。
 - Windows 已知问题：安装文件夹叫 `important-days`，因为中文产品名不符合打包器的命名规则。用户自选的目录路径里如果已经含 `important-days`，卸载时会连同那个目录里原有的文件一起删。是否改成不让选目录，等 Windows 实测时一起定，见 [进度](progress.md) 2026-12-05。
