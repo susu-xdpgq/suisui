@@ -1,5 +1,11 @@
 # 进度
 
+## 2026-12-18 · GitHub 贡献者去掉 Claude
+
+- 用户要求。7 个提交的说明末尾带 `Co-Authored-By: Claude`（12-04、12-05 五个，12-17 两个），GitHub 网页因此把 Claude 列为贡献者。用 `git filter-branch --msg-filter` 只删这一行，12-04 以后的 17 个提交和 v0.1.3 到 v0.2.0 的 5 个标签都换了编号；逐个核对过文件内容、作者、提交时间都没变。本文件里的提交号已换成新的。
+- 改写前的完整历史备份在 `scratch/backup-before-remove-claude-2026-12-18.bundle`，新旧编号对照在 `scratch/old-to-new-map.txt`。
+- 本机仓库的 `.git/hooks/commit-msg` 和 `pre-push` 会拦下带 Claude 署名的提交和推送。`.git/hooks/` 不进仓库，重新克隆要重装。
+
 ## 2026-12-17 · README 首屏补平台和下载入口
 
 - 首屏原来看不出是 Mac 应用、有没有手机版、去哪下载，补了一句说明和两个链接。其他文字没动。
@@ -30,7 +36,7 @@
   - 文案跟着改：原来只说「登录同一 Apple 账户的 iPhone 也会响」，会让人以为什么都不用做。现在写明要先打开 iCloud 日历，设置页和 README 写了路径和自查方法。路径按 Apple 支持文档核对，没有在手机上走过。
 - 本机：经用户同意，2026-12-15 23:32 正常退出 0.1.6，移到废纸篓，从 0.2.0 的 DMG 装到 `/Applications` 并打开。签名校验通过，`people.json` 替换前后 SHA-256 相同，没有查看内容。
 - 升级后验收：在已安装的 0.2.0 点「设置 → 发送测试」，macOS 确认弹出横幅，操作时没有重新请求通知权限。在首页打开「添加到日历」后，确认会先说明写入范围和权限。经用户确认，现有日子已添加至 iCloud 的「岁岁」日历，并已在 Mac「日历」中核对对应日程。本次没有核对手机端同步。用同一份已安装的程序和隔离资料重跑 `npm run test:desktop`，模拟日历的添加、更新和移除通过；`npm test` 仍为 128 项通过。
-- 发布：经用户同意，提交 `06637bd` 并推送，发布 [v0.2.0](https://github.com/susu-xdpgq/suisui/releases/tag/v0.2.0)（预发布，标签指向该提交，说明原稿在 `scratch/release-notes-v0.2.0.md`）。GitHub 和本地的 SHA-256 一致；未登录访问两个下载地址都是 200，大小一致；线上 README 和本地一致。
+- 发布：经用户同意，提交 `7ebd28d` 并推送，发布 [v0.2.0](https://github.com/susu-xdpgq/suisui/releases/tag/v0.2.0)（预发布，标签指向该提交，说明原稿在 `scratch/release-notes-v0.2.0.md`）。GitHub 和本地的 SHA-256 一致；未登录访问两个下载地址都是 200，大小一致；线上 README 和本地一致。
 - **没验证**：在真实系统里拒绝或收回权限（只用假日历测过）；Intel 包没运行过；macOS 13、Google 和公司账户。
 
 ## 2026-12-15 · 发布 v0.1.6，换掉本机的 0.1.3
@@ -41,7 +47,7 @@
   - 打包版 arm64 跑 `npm run test:desktop` 通过（`scratch/desktop-tests/run-iQwsML`）。
   - Intel 包没有运行，免得在这台 Mac 上再弹「即将结束支持」的提示；它的 `app.asar` 和 arm64 包逐字节一致。发布说明和 README 写明了这一点。
   - SHA-256：arm64 `aad82237…ec2f`，Intel `8cd29f14…ac21`。
-- 提交 `16f99de` 并推送，发布 [v0.1.6](https://github.com/susu-xdpgq/suisui/releases/tag/v0.1.6)（预发布，标签指向该提交，说明原稿在 `scratch/release-notes-v0.1.6.md`）。GitHub 和本地的 SHA-256 一致；未登录访问两个下载地址都是 200，大小一致；线上 README 和本地一致。
+- 提交 `d454239` 并推送，发布 [v0.1.6](https://github.com/susu-xdpgq/suisui/releases/tag/v0.1.6)（预发布，标签指向该提交，说明原稿在 `scratch/release-notes-v0.1.6.md`）。GitHub 和本地的 SHA-256 一致；未登录访问两个下载地址都是 200，大小一致；线上 README 和本地一致。
 - 本机：正常退出 0.1.3，移到废纸篓（`岁岁 0.1.3.app`），从 0.1.6 的 DMG 装到 `/Applications` 并打开。`people.json` 替换前后 SHA-256 相同，没有查看内容。
 - 没做：装好后没有发测试通知，通知权限是否沿用由用户在「设置」里点「发送测试」确认。
 
@@ -71,7 +77,7 @@
   - **第一次亲眼看到通知横幅**：用户打开「允许通知」后，用 0.1.5 和虚构内容发了两条，系统日志为 `as banner`，截图在 `scratch/notice-20261215/short.png`、`long.png`。标题、倒计时和喜好显示完整，60 个字的长喜好约占三行。内容由 `noticeText` 生成，但由测试脚本发出，没等真实的定时提醒。
   - SHA-256：arm64 `d076ec9a…b6a7`，Intel `99b14f23…0fdc`。
 - 在 Apple 芯片 Mac 上运行 Intel 包，macOS 26.5 会弹「即将结束对 Intel 芯片 App 的支持」，测试后被用户看到过。以后在这台 Mac 上试跑 Intel 包，先告诉用户会弹这条提示。
-- 提交 `6d3e97b` 并推送，发布 [v0.1.5](https://github.com/susu-xdpgq/suisui/releases/tag/v0.1.5)（预发布，标签指向该提交，说明原稿在 `scratch/release-notes-v0.1.5.md`）。仓库简介改为「Mac 桌面应用」。
+- 提交 `40b0b0d` 并推送，发布 [v0.1.5](https://github.com/susu-xdpgq/suisui/releases/tag/v0.1.5)（预发布，标签指向该提交，说明原稿在 `scratch/release-notes-v0.1.5.md`）。仓库简介改为「Mac 桌面应用」。
 - 发布后核对：GitHub、本地、发布说明三处的 SHA-256 一致；未登录访问两个下载地址都是 200，大小一致；线上 README 和本地一致，截图能打开。
 - 未做：「应用程序」里仍是 0.1.3，没装 0.1.5。
 
@@ -109,14 +115,14 @@
   - Windows `岁岁.exe` 仍带 9 档图标，版本 0.1.4。
   - 挂载 arm64 DMG，只截安装窗口：浅色下箭头和图标对齐、右边显示「应用程序」、两行说明清楚；经用户同意临时切到深色，图标名字仍是深色字、看得清，截完已切回浅色。截图在 `scratch/icon-build-20261204/dmg-0.1.4-light.png`、`dmg-0.1.4-dark.png`。
   - SHA-256：arm64 `6d818b22…4f2a`，Intel `6cc0abc8…bade`，Windows `6a3c2fdb…96e4`。
-- 用户确认后提交 `4bd4a2f`（作者 susu-xdpgq，不带 Claude 署名），随后经用户同意推送并发布 [v0.1.4](https://github.com/susu-xdpgq/suisui/releases/tag/v0.1.4)（预发布，标签指向 `4bd4a2f`，说明原稿在 `scratch/release-notes-v0.1.4.md`）。
+- 用户确认后提交 `742cd42`（作者 susu-xdpgq，不带 Claude 署名），随后经用户同意推送并发布 [v0.1.4](https://github.com/susu-xdpgq/suisui/releases/tag/v0.1.4)（预发布，标签指向 `742cd42`，说明原稿在 `scratch/release-notes-v0.1.4.md`）。
 - 第一次用 `gh release create` 一步建发布页时，文件传完了，最后一步「转为正式发布」遇到网络超时（TLS handshake timeout），gh 自动删掉了草稿，GitHub 上没留下标签或半成品。改成三步：先建草稿、再逐个上传（失败自动重试）、最后转正式，一次成功。
 - 发布后核对：GitHub 记录的三个文件摘要和本地 SHA-256 一致；未登录请求三个下载地址都返回 200，大小和本地一致；发布页正文显示正常。
 - 未做：「应用程序」里装的还是 0.1.3（功能相同，没重装）；Windows 和 Intel 仍未实机验证。
 
 ## 2026-12-05 · 打 Intel Mac 和 Windows 包，上传到 v0.1.3
 
-- 用户要求把 Intel 和 Windows 版也打包上传。产物在 `app/release/v0.1.3/intel/` 和 `app/release/v0.1.3/windows/`，用的源码就是本条记录所在的提交；`v0.1.3` 标签仍指向 `e04da67`，那里的 Windows 配置还是旧的，从标签重打 Windows 包会缺 exe 图标。
+- 用户要求把 Intel 和 Windows 版也打包上传。产物在 `app/release/v0.1.3/intel/` 和 `app/release/v0.1.3/windows/`，用的源码就是本条记录所在的提交；`v0.1.3` 标签仍指向 `245fa18`，那里的 Windows 配置还是旧的，从标签重打 Windows 包会缺 exe 图标。
 - Windows 配置：`win.signAndEditExecutable: false` 改成 `signExecutable: false`。electron-builder 26 用纯 JS 的 resedit 写 exe 资源，Mac 上不需要 wine；签名照旧跳过，打包日志确认主程序、安装器、卸载器都跳过了签名。
 - 验证：
   - `npm run typecheck` 通过；`npm test` 7 个文件 71 项通过。
@@ -133,7 +139,7 @@
 ## 2026-12-05 · 加 MIT 许可证，v0.1.3 安装包放到 GitHub Releases
 
 - 用户要求加 MIT 许可证并上传 DMG。根目录新增 `LICENSE`（正文取自 GitHub 的 MIT 模板，版权人写「苏苏」），`app/package.json` 和锁文件的 `license` 从 `UNLICENSED` 改为 `MIT`，GitHub 已识别为 MIT License。README 加了下载入口和许可证说明，spec、roadmap、handoff 里「未授权放安装包」的说法同步改掉。
-- 发布页：[v0.1.3](https://github.com/susu-xdpgq/suisui/releases/tag/v0.1.3)，标为预发布，标签指向提交 `e04da67`，只有 `Suisui-0.1.3-mac-arm64.dmg` 一个文件。说明写给普通用户：适用 Apple 芯片、macOS 13 以上（读自包里的 `LSMinimumSystemVersion`），安装步骤，第一次打开被系统拦时去「隐私与安全性」点「仍要打开」，后台运行和日历导入的限制，以及 SHA-256。
+- 发布页：[v0.1.3](https://github.com/susu-xdpgq/suisui/releases/tag/v0.1.3)，标为预发布，标签指向提交 `245fa18`，只有 `Suisui-0.1.3-mac-arm64.dmg` 一个文件。说明写给普通用户：适用 Apple 芯片、macOS 13 以上（读自包里的 `LSMinimumSystemVersion`），安装步骤，第一次打开被系统拦时去「隐私与安全性」点「仍要打开」，后台运行和日历导入的限制，以及 SHA-256。
 - 核对：GitHub 记录的文件摘要、用 `gh release download` 下载回来的文件，都和本地 DMG 的 SHA-256 一致（`fe388cc9…33e2`）。未登录状态请求下载地址返回 200，长度 122,259,701 字节，和本地文件一样。
 - 未核对：
   - 「仍要打开」这一步是按 Apple 官方的处理方式写的，没在一份带下载标记的副本上实测系统提示。
@@ -143,7 +149,7 @@
 
 - v0.1.3 DMG 拷进 `/Applications/岁岁.app` 并从那里打开：进程路径、资料文件夹 `~/Library/Application Support/岁岁`、`codesign --verify --deep --strict` 都核对过。没有隔离属性，所以本机打开不弹「无法验证开发者」；`spctl` 判定 rejected（只有 ad-hoc 签名，没有公证），发到别的电脑会被拦。
 - 用户要求上传 GitHub 并选了公开。推送前检查了要上传的文件和全部历史：没有密钥和令牌格式的字符串，邮箱只有本机提交署名和依赖作者，最大文件 665 KB（AI 原图），`release/`、`node_modules/`、`scratch/` 都被忽略；`npm run typecheck` 通过，`npm test` 7 个文件 71 项通过。
-- 12-02 到 12-04 的改动合成一个提交 `7fdfe50`，连同本条文档更新推到 [susu-xdpgq/suisui](https://github.com/susu-xdpgq/suisui)。仓库没有许可证，别人能看不能用；没放安装包。
+- 12-02 到 12-04 的改动合成一个提交 `c6a527e`，连同本条文档更新推到 [susu-xdpgq/suisui](https://github.com/susu-xdpgq/suisui)。仓库没有许可证，别人能看不能用；没放安装包。
 
 ## 2026-12-04 · 改名「岁岁」、换像素纸杯蛋糕图标，v0.1.3 Apple Silicon 包
 

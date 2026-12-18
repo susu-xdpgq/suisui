@@ -7,6 +7,7 @@
 - 签名证书 `Suisui Self-Signed` 在用户这台 Mac 的登录钥匙串里。2026-12-17 已导出一份带密码的 `.p12` 备份，核对过私钥在里面、密码能打开；但备份也只在这台 Mac 上，没有异地副本，以后有合适的地方再拷一份。证书丢了的话，用户更新后要重新允许日历权限。
 - 真机测日历：`scratch/calendar-real/` 里有启动脚本和检查工具，只动名为「岁岁测试」的日历。应用必须用 `open` 启动，权限才算在岁岁头上。
 - 在 zsh 里查系统日志要写全 `/usr/bin/log`，直接写 `log` 会调到 zsh 自带的命令，什么都查不到。
+- 提交说明不能带 `Co-Authored-By: Claude`，由本机 `.git/hooks/commit-msg` 和 `pre-push` 拦。
 
 应用名「岁岁」（原暂名「重要日子」），已发布的最新版是 v0.2.0，两个 Mac 安装包在 `app/release/v0.2.0/` 的 `arm64/`、`intel/` 里；GitHub 的 [Releases](https://github.com/susu-xdpgq/suisui/releases)（标为预发布）只放两个 Mac 包。Windows 包 2026-12-15 经用户同意从 v0.1.3 和 v0.1.4 撤下，本地保留在对应版本的 `windows/` 里，恢复条件见 [路线图](roadmap.md)。v0.1.3 到 v0.1.5 的发布页和产物保留。v0.1.1 的三平台产物还在 `app/release/v0.1.1/`。改动和验证见 [进度](progress.md)。
 
